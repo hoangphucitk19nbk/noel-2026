@@ -95,7 +95,7 @@ async function open(box){
   box.classList.add('chosen');
   box.style.transform = `translate(${dx}px,${dy}px) scale(${k})`;
   await wait(900);
-  if(!ready){ location.href = target; return; }   // mở trực tiếp từ file: chuyển trang thường
+  if(!ready){ location.href = 'cay.html?hop=' + boxes.indexOf(box) + hash; return; }   // mở trực tiếp từ file: chuyển trang thường
   tree.contentWindow.batDau(); tree.classList.add('on'); tree.focus();
   await wait(1100); $('stage').classList.add('gone');
 }

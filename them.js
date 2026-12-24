@@ -292,7 +292,9 @@ const GIFTS = [
   { title:'Pháo hoa cho bạn', icon:'🎆', ok:'Bắn pháo hoa', text: () => 'Hộp này chứa cả một bầu trời. Bấm nút bên dưới xem nhé!',
     after: () => { for(let i=0;i<12;i++) setTimeout(() => burst(rnd(W*.85,W*.15), rnd(H*.55,H*.08), 110, 300), i*280); meteorWave(); } }
 ];
-let box = 1, cardAfter = null, seen = false;
+const hop = new URLSearchParams(location.search).get('hop');
+if(hop !== null) window.chonMau([{box:'#17704f',ribbon:'#f6e7bd'},{box:'#b3203f',ribbon:'#ffd36b'},{box:'#c58a1e',ribbon:'#b3203f'}][+hop] || mauHop);
+let box = [0,1,2].includes(+hop) && hop !== null ? +hop : 1, cardAfter = null, seen = false;
 window.chonHop = i => { box = i; seen = false; };
 function openCard(title, icon, text, ok, after){
   $('cardTitle').textContent = title; $('cardIcon').textContent = icon; $('cardText').textContent = text; $('cardOk').textContent = ok;
