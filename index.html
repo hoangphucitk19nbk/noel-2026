@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060b1f">
+<meta name="theme-color" content="#050308">
 <title>Có quà Giáng sinh cho bạn 🎁</title>
 <meta property="og:title" content="Có một món quà Giáng sinh cho bạn 🎁">
 <meta property="og:description" content="Chạm để mở nhé!">
@@ -11,14 +11,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;overflow:hidden;background:#060b1f}
+  html,body{height:100%;overflow:hidden;background:#050308}
   body{font-family:'Playfair Display',Georgia,serif;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;
-         background:radial-gradient(ellipse at 50% 85%,#2b4486 0,#111d4c 45%,#050920 100%);transition:opacity .9s}
+         background:radial-gradient(ellipse at 50% 70%,#1d0e1a 0,#0a050c 45%,#050308 100%);transition:opacity 1s}
   #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   header{position:relative;text-align:center;padding:0 16px;transition:opacity .5s}
-  h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(34px,min(10vw,11vh),76px);color:#fff6dc;text-shadow:0 0 10px rgba(255,214,120,.8),0 0 34px rgba(255,170,60,.45)}
-  header p{font-size:clamp(14px,min(4vw,3.6vh),20px);color:#cfe0ff;margin-top:6px}
+  h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(34px,min(10vw,11vh),76px);color:#fff0f3;text-shadow:0 0 10px rgba(255,170,195,.85),0 0 34px rgba(255,120,160,.45)}
+  header p{font-size:clamp(14px,min(4vw,3.6vh),20px);color:#e9cfd8;margin-top:6px}
   #boxes{position:relative;display:flex;gap:clamp(4px,3vw,48px);align-items:flex-end;justify-content:center}
   .box{--s:min(27vw,34vh,190px);position:relative;width:calc(var(--s)*1.15);height:calc(var(--s)*1.34);border:0;background:none;cursor:pointer;
        transition:transform .8s cubic-bezier(.3,1.4,.5,1),opacity .5s;animation:float 2.8s ease-in-out infinite}
@@ -26,7 +26,7 @@
   .box:nth-child(3){animation-delay:-1.8s}
   .box canvas{position:absolute;inset:0;width:100%;height:100%}
   .box:hover .lid,.box:focus-visible .lid{animation:peek .6s ease-in-out infinite}
-  .box:focus-visible{outline:2px dashed #ffd98a;border-radius:12px}
+  .box:focus-visible{outline:2px dashed #ffb3c4;border-radius:12px}
   @keyframes float{50%{translate:0 -10px}}
   @keyframes peek{30%{transform:translateY(-5%) rotate(-3deg)}70%{transform:translateY(-3%) rotate(3deg)}}
 
@@ -36,16 +36,8 @@
   .chosen.shake canvas{animation:shake .12s linear infinite}
   .chosen.shake .lid{animation:shake .1s linear infinite reverse}
   @keyframes shake{25%{transform:translate(-4px,1px) rotate(-2deg)}75%{transform:translate(4px,-1px) rotate(2deg)}}
-  .chosen.open .lid{transition:transform 1s cubic-bezier(.2,.8,.3,1),opacity 1s .2s;transform:translate(38%,-120%) rotate(48deg);opacity:0}
-  #rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;border-radius:50%;opacity:0;pointer-events:none;
-        background:repeating-conic-gradient(rgba(255,225,140,.55) 0 5deg,transparent 5deg 18deg);
-        -webkit-mask:radial-gradient(circle,#000 0,transparent 45%);mask:radial-gradient(circle,#000 0,transparent 45%)}
-  #rays.on{animation:rays 2.4s ease-out forwards}
-  @keyframes rays{from{opacity:0;transform:scale(.1)}30%{opacity:1}to{opacity:1;transform:scale(1.2) rotate(60deg)}}
-  #flash{position:fixed;inset:0;z-index:5;background:radial-gradient(circle,#fff 0,#ffe9b0 50%,#f6c566 100%);opacity:0;pointer-events:none;transition:opacity .6s}
-  #flash.on{opacity:1}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden}
-  iframe.on{visibility:visible;z-index:3}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden;opacity:0;transition:opacity 1s}
+  iframe.on{visibility:visible;opacity:1;z-index:3}
   #stage.gone{display:none}
 </style>
 </head>
@@ -59,9 +51,8 @@
     <h1 id="title">Bạn có một món quà</h1>
     <p>Hãy chọn một hộp nhé ✨</p>
   </header>
-  <div id="boxes"><div id="rays"></div></div>
+  <div id="boxes"></div>
 </main>
-<div id="flash"></div>
 
 <script src="qua.js"></script>
 <script>
@@ -76,7 +67,7 @@ const tree = $('tree');
 tree.src = 'cay.html?cho=1' + hash + (hash ? '' : params.toString() ? '#' + params : '');
 
 /* Ba hộp quà */
-const colors = [{box:'#17704f',ribbon:'#f6e7bd'},{box:'#b3203f',ribbon:'#ffd36b'},{box:'#2747a8',ribbon:'#e9eefc'}];
+const colors = [{box:'#d9849c',ribbon:'#fff0f3'},{box:'#f4dde3',ribbon:'#e8789a'},{box:'#a85878',ribbon:'#ffd5de'}];
 const boxes = colors.map((mau,i) => {
   const b = document.createElement('button');
   b.className = 'box'; b.setAttribute('aria-label', `Mở hộp quà số ${i+1}`);
@@ -96,56 +87,36 @@ async function open(box){
   let ready = false;
   try{ if(tree.contentWindow.moNhac){ tree.contentWindow.moNhac(); ready = true; } }catch(e){}
 
-  // đưa hộp đã chọn ra giữa màn hình và phóng to
-  const r = box.getBoundingClientRect();
-  const dx = innerWidth/2 - (r.left + r.width/2), dy = innerHeight*.56 - (r.top + r.height/2);
+  // đưa hộp đã chọn ra đúng chỗ hộp quà mở đầu của trang cây rồi hoà vào nhau
+  const S = Math.min(innerWidth, innerHeight)*.14, r = box.getBoundingClientRect();
+  const w = box.offsetWidth, h = box.offsetHeight, k = S*1.5/w;
+  const dx = innerWidth/2 - (r.left + r.width/2), dy = innerHeight*.52 - h*.1*k - (r.top + r.height/2);
   $('stage').classList.add('picked');
   box.classList.add('chosen');
-  box.style.transform = `translate(${dx}px,${dy}px) scale(1.45)`;
-  const rays = $('rays'), p = $('boxes').getBoundingClientRect();
-  rays.style.left = (innerWidth/2 - p.left) + 'px'; rays.style.top = (innerHeight*.56 - p.top) + 'px';
-
-  await wait(850);  box.classList.add('shake');
-  await wait(900);  box.classList.remove('shake'); box.classList.add('open'); rays.classList.add('on');
-  burst(innerWidth/2, innerHeight*.54);
-  await wait(1100); $('flash').classList.add('on');
-  await wait(650);
+  box.style.transform = `translate(${dx}px,${dy}px) scale(${k})`;
+  await wait(900);
   if(!ready){ location.href = target; return; }   // mở trực tiếp từ file: chuyển trang thường
-  tree.classList.add('on'); $('stage').classList.add('gone');
-  tree.contentWindow.batDau(); tree.focus();
-  $('flash').classList.remove('on');
+  tree.contentWindow.batDau(); tree.classList.add('on'); tree.focus();
+  await wait(1100); $('stage').classList.add('gone');
 }
 
 /* Tuyết rơi và pháo sáng */
 const cv = $('snow'), ctx = cv.getContext('2d');
-let W, H, flakes, bits = [], last = performance.now();
+let W, H, flakes, last = performance.now();
 function size(){
   const q = Math.min(devicePixelRatio||1, 2); W = innerWidth; H = innerHeight;
   cv.width = W*q; cv.height = H*q; ctx.setTransform(q,0,0,q,0,0);
   flakes = Array.from({length: Math.min(220, W*H/5000|0)}, () => ({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2+.6, v:18+Math.random()*40, p:Math.random()*7}));
 }
-function burst(x,y){
-  for(let i=0;i<180;i++){
-    const a = Math.random()*Math.PI*2, v = 60 + Math.random()*420;
-    bits.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 160, life:.8+Math.random()*1.2, r:1.5+Math.random()*3, c:['#ffd36b','#fff6dc','#ff7a9a','#8fe8ff'][i%4]});
-  }
-}
 function frame(now){
   if($('stage').classList.contains('gone')) return;
   const dt = Math.min(.05, (now-last)/1000); last = now;
   ctx.clearRect(0,0,W,H);
-  ctx.fillStyle = '#eaf4ff'; ctx.globalAlpha = .75;
+  ctx.fillStyle = '#ffdbe4'; ctx.globalAlpha = .55;
   for(const f of flakes){
     f.y += f.v*dt; f.x += Math.sin(now/900+f.p)*12*dt;
     if(f.y > H+4){ f.y = -4; f.x = Math.random()*W; }
     ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,7); ctx.fill();
-  }
-  for(let i=bits.length;i--;){
-    const b = bits[i];
-    b.life -= dt; if(b.life<=0){ bits.splice(i,1); continue; }
-    b.vx *= .98; b.vy = b.vy*.98 + 260*dt; b.x += b.vx*dt; b.y += b.vy*dt;
-    ctx.globalAlpha = Math.min(1,b.life); ctx.fillStyle = b.c;
-    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill();
   }
   requestAnimationFrame(frame);
 }
