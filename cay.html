@@ -80,9 +80,9 @@
 </dialog>
 
 <nav>
-  <button id="replay">↻ Vẽ lại</button>
-  <button id="music">♪ Bật nhạc</button>
-  <button id="link">🔗 Tạo link</button>
+  <button id="replay" title="Vẽ lại" aria-label="Vẽ lại">↻</button>
+  <button id="music" title="Bật/tắt nhạc" aria-label="Bật/tắt nhạc">♪ Tắt</button>
+  <button id="link" title="Tạo link" aria-label="Tạo link">🔗</button>
   <button id="full" hidden>⛶</button>
 </nav>
 
@@ -94,7 +94,7 @@
 /* ====== SỬA LỜI CHÚC Ở ĐÂY ====== */
 const CONFIG = {
   wish: "Chúc bạn một mùa Giáng sinh thật ấm áp, luôn bình an, hạnh phúc và đong đầy yêu thương bên những người thân yêu.",
-  to:   "",   // tên người nhận (hoặc thêm vào link: #ten=Lan)
+  to:   "Quynh Nhu",   // tên người nhận (hoặc thêm vào link: #ten=Lan)
   from: "",   // tên người gửi  (hoặc thêm vào link: #tu=Phúc)
 };
 /* ================================ */
@@ -125,7 +125,7 @@ const VS = `
 precision highp float;
 attribute vec4 a;   // độ cao trên cây, góc, bán kính, ngẫu nhiên
 attribute vec4 b;   // ngẫu nhiên, ngẫu nhiên, vai trò, ngẫu nhiên
-uniform float uT, uCx, uBase, uH, uR, uBox, uDisc, uDpr, uS;
+uniform float uSpin, uT, uCx, uBase, uH, uR, uBox, uDisc, uDpr, uS;
 uniform vec2 uRes;
 varying vec4 vColor;
 const float PI = 3.14159265;
@@ -166,7 +166,7 @@ void main(){
     alpha = step(2.4 + r1*.9, T) * mix(.9, .55, scat);
 
     // 4) dựng thành cây từ dưới lên
-    float rot = ang + T*.22;
+    float rot = ang + T*.22 + uSpin;
     float tier = 1. - fract(t*8.);
     float tr = (1.-t)*uR*(.62 + .55*tier)*rad;
     vec2 tree = vec2(uCx + cos(rot)*tr, uBase - uH*.045 - t*uH*.93 + sin(rot)*tr*.17 + tier*rad*rad*uH*.022);
@@ -186,7 +186,7 @@ void main(){
     }
 
     if(role > .5 && role < 1.5){        // dải ruy băng xoắn quanh cây
-      float ra = t*TURNS*2.*PI + T*.22 + (r2-.5)*.09;
+      float ra = t*TURNS*2.*PI + T*.22 + uSpin + (r2-.5)*.09;
       float rr = (1.-t)*uR*1.09 + 5.;
       vec2 rib = vec2(uCx + cos(ra)*rr, uBase - uH*.05 - t*uH*.93 + sin(ra)*rr*.19 + (r3-.5)*(r4-.5)*uH*.05);
       float start = 11. + t*2.1;
@@ -264,7 +264,7 @@ if(gl){
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 32, i*16);
   });
-  for(const n of ['uT','uCx','uBase','uH','uR','uBox','uDisc','uDpr','uS','uRes']) U[n] = gl.getUniformLocation(prog, n);
+  for(const n of ['uSpin','uT','uCx','uBase','uH','uR','uBox','uDisc','uDpr','uS','uRes']) U[n] = gl.getUniformLocation(prog, n);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.clearColor(.012,.028,.035,1);
 }
@@ -413,6 +413,7 @@ function frame(now){
   drawOpening();
 
   drawMeteors(dt);
+  window.veThem && window.veThem(dt);
 
   ctx.globalCompositeOperation = 'lighter';
   if(T > AT.heart && T - dt <= AT.heart) burst(tree.cx, tree.base - tree.h*1.06, 60, tree.h*.35);
@@ -427,13 +428,13 @@ function frame(now){
 }
 
 function reset(){
+  window.xoaThem && window.xoaThem();
   writing.forEach(a => a.cancel()); writing = [];
   T = 0; written = false; sparks = []; meteors = []; nextWave = 9;
   $('msg').classList.remove('show'); document.body.classList.remove('done');
 }
 
 /* ---------- Tương tác ---------- */
-cv.addEventListener('pointerdown', e => burst(e.clientX, e.clientY, 20, 130));
 $('replay').onclick = reset;
 if(document.documentElement.requestFullscreen){
   $('full').hidden = false; $('full').title = 'Toàn màn hình';
@@ -479,7 +480,7 @@ function startSynth(){
 }
 function setMusic(on){
   playing = on;
-  $('music').textContent = on ? '♪ Tắt nhạc' : '♪ Bật nhạc';
+  $('music').textContent = on ? '♪ Bật' : '♪ Tắt';
   $('music').classList.toggle('on', on);
   if(on){
     if(useFile) bgm.play().catch(() => setMusic(false));
@@ -508,7 +509,7 @@ function makeLink(){
 }
 const local = ['localhost','127.0.0.1',''].includes(location.hostname);
 function note(){ $('note').textContent = makeLink() + (local ? ' (link thử trên máy, đưa lên mạng rồi người khác mới mở được)' : ''); }
-$('link').onclick = () => { $('inFrom').value = fromName; note(); $('share').showModal(); };
+$('link').onclick = () => { $('inTo').value = toName; $('inFrom').value = fromName; note(); $('share').showModal(); };
 $('inTo').oninput = $('inFrom').oninput = note;
 $('close').onclick = () => $('share').close();
 $('copy').onclick = () => navigator.clipboard.writeText(makeLink()).then(() => $('copy').textContent = 'Đã chép ✓', () => $('copy').textContent = 'Hãy giữ vào link để chép');
@@ -522,6 +523,9 @@ addEventListener('resize', () => { clearTimeout(rsTimer); rsTimer = setTimeout(l
 window.batDau = () => { if(running) return; running = true; reset(); layout(); last = performance.now(); requestAnimationFrame(frame); };
 window.moNhac = () => { if(!playing) setMusic(true); };
 layout();
+</script>
+<script src="them.js"></script>
+<script>
 if(!new URLSearchParams(location.search).has('cho')) window.batDau();
 </script>
 </body>
