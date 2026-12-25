@@ -14,7 +14,7 @@ css.textContent = `
   #next .dots{display:flex;gap:6px}
   #next .dots i{width:6px;height:6px;border-radius:50%;border:1px solid #ffd98a}
   #next .dots i.on{background:#ffd98a}
-  #next b{font:500 19px 'Dancing Script',cursive;color:#fff3da;text-shadow:0 0 10px rgba(255,200,120,.8),0 1px 4px #000}
+  #next b{padding:1px 14px;border-radius:99px;background:rgba(20,8,24,.8);font:500 19px 'Dancing Script',cursive;color:#fff3da;text-shadow:0 0 10px rgba(255,200,120,.8),0 1px 4px #000}
   #next button{pointer-events:auto;width:72px;height:72px;min-height:0;padding:0;border:0;background:none;border-radius:50%}
   #next button:hover{background:none}
   #next button:focus-visible{outline:2px dashed #ffd98a}
