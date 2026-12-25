@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#030709">
+<meta name="theme-color" content="#050308">
 <title>Merry Christmas 2026 🎄</title>
 <meta property="og:title" content="Có một món quà Giáng sinh cho bạn 🎄">
 <meta property="og:description" content="Chạm để mở nhé!">
@@ -11,7 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;overflow:hidden;background:#030709}
+  html,body{height:100%;overflow:hidden;background:#050308}
+  body{background:radial-gradient(ellipse at 50% 52%,#2a1428 0,#10081a 45%,#050308 80%)}
   body{font-family:'Dancing Script',cursive;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   #top{touch-action:manipulation}
@@ -41,6 +42,8 @@
   body.land #wish{font-size:clamp(14px,min(1.5vw,3.9vh),23px)}
 
   nav{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
+  nav{opacity:0;transition:opacity 1.5s}
+  body.done nav{opacity:1}
   button{font:500 13px 'Dancing Script',cursive;color:#fff;background:rgba(12,40,28,.65);border:1px solid rgba(255,225,160,.25);
     border-radius:99px;min-height:40px;padding:8px 14px;cursor:pointer;transition:border-color .25s,background .25s}
   button:hover,button:focus-visible{border-color:#ffd98a;background:rgba(24,72,48,.85)}
@@ -136,11 +139,11 @@ const float PI = 3.14159265;
 void main(){
   float t=a.x, ang=a.y, rad=a.z, r1=a.w, r2=b.x, r3=b.y, role=b.z, r4=b.w;
   float T = uT;
-  float midY = uBase - uH*.2;
+  float midY = uBase - uH*.42;
   vec2 pos; float size = (1.5 + 2.6*r4*r4) * uS; float alpha = 0.; float z = 0.;
   vec3 white = vec3(1.,.96,.86), gold = vec3(1.,.72,.22), red = vec3(1.,.1,.12);
   vec3 deep = vec3(.015,.34,.14), green = vec3(.05,.66,.22), lime = vec3(.42,.9,.34);
-  vec3 col = mix(vec3(1.,.5,.7), vec3(1.,.93,.95), r2*r2);   // bụi sáng trước khi thành cây
+  vec3 col = r2 < .45 ? vec3(1.,.55,.72) : r2 < .7 ? vec3(1.,.85,.9) : r2 < .85 ? vec3(1.,.8,.5) : vec3(.78,.62,1.);   // cùng màu bụi tiên
 
   if(role > 3.5){
     if(r4 < .3){                        // sao nhấp nháy
@@ -153,20 +156,20 @@ void main(){
       alpha = .65 + .35*r3; size = .95 + .85*r3*r3; col = vec3(.9,.95,1.);
     }
   } else {
-    // 1) tia sáng xoắn ốc bay lên từ hộp quà
-    float s = clamp((T - 2.4 - r1*.9)/1.3, 0., 1.);
-    float sa = s*13. + T*1.5 + r2*.35;
-    float sr = uH*(.02 + .2*s) + (r3-.5)*9.;
-    vec2 spiral = vec2(uCx + cos(sa)*sr, mix(uBox, midY - uH*.12, s) + sin(sa)*sr*.24 + (r4-.5)*9.);
-    // 2) tản ra thành dải ngân hà phẳng, rồi 3) gom lại
+    // 1) đám bụi tiên từ hộp quà toả đều và xoáy nhẹ lên
+    float s = clamp((T - 2.3 - r1*1.1)/2.2, 0., 1.);
+    float sa = r2*2.*PI + T*1.1 + s*2.5;
+    float sr = uH*(.11 + .23*s)*sqrt(r3);
+    vec2 spiral = vec2(uCx + cos(sa)*sr, mix(uBox, uBase - uH*.58, s*(.25+.75*r4)) + sin(sa)*sr*.4);
+    // 2) nở thành quầng sáng rộng, rồi 3) gom dần vào dáng cây
     float g = smoothstep(6.4, 8.8, T);
-    float dr = sqrt(r2);
-    float arm = step(.5,r3)*PI + dr*5.5 + (r4-.5)*(r1<.65 ? .7 : 6.3) + T*(1.5 - dr*.8);
-    float R = dr*uDisc*mix(1., .2, g);
-    vec2 disc = vec2(uCx + cos(arm)*R, midY + sin(arm)*R*.2 + (r1-.5)*uH*mix(.035,.12,g));
+    float dr = sqrt(fract(r3*7.31));
+    float arm = r1*2.*PI + T*(.7 - dr*.35);
+    float R = dr*uDisc*mix(1., .4, g);
+    vec2 disc = vec2(uCx + cos(arm)*R, midY + sin(arm)*R*.45 + (r4-.5)*uH*mix(.4,.3,g));
     float scat = smoothstep(3.7 + r3*.8, 5.8 + r3*.8, T);
     vec2 cloud = mix(spiral, disc, scat);
-    alpha = smoothstep(2.25 + r1*.9, 3.0 + r1*.9, T) * mix(.55, .42, scat);
+    alpha = smoothstep(2.25 + r1*.9, 3.0 + r1*.9, T) * mix(.36, .34, scat) * mix(.2 + .8*smoothstep(0., .7, s), 1., scat);
 
     // 4) dựng thành cây từ dưới lên
     float rot = ang + T*.22 + uSpin;
@@ -223,6 +226,7 @@ void main(){
     }
   }
   size *= 1. + .18*z;
+  if(role < 3.5) size *= 1. + 1.8*step(.95, r4)*(1. - smoothstep(6.4, 8.8, T));   // đốm lớn lấp lánh như bụi tiên
   vec2 clip = pos/uRes*2. - 1.;
   gl_Position = vec4(clip.x, -clip.y, 0., 1.);
   gl_PointSize = max(1., size*uDpr*1.9);

@@ -7,16 +7,27 @@ css.textContent = `
   #toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:max-content;max-width:88vw;padding:10px 18px;border-radius:22px;
          background:rgba(10,34,24,.94);border:1px solid rgba(255,217,138,.55);font-size:17px;text-align:center;opacity:0;transition:.4s;pointer-events:none}
   #toast.show{opacity:1;transform:translate(-50%,0)}
-  #step{text-align:center}
-  #step .dots{display:flex;gap:8px;justify-content:center;margin-bottom:8px}
-  #step .dots i{width:8px;height:8px;border-radius:50%;border:1px solid #ffd98a}
-  #step .dots i.on{background:#ffd98a}
-  #step .big{font-size:52px;line-height:1.35}
-  #step .txt{font-size:20px;line-height:1.5;margin:6px 0}
-  #step input{text-align:center;margin:8px 0}
-  #step .row{justify-content:center}
+  /* mũi tên đi tiếp, ô điều ước và thẻ quà đều nằm ở phía dưới */
+  #next,#wishbar,#surprise{position:fixed;left:50%;transform:translate(-50%,16px);opacity:0;visibility:hidden;transition:opacity .9s ease,transform .9s ease,visibility 0s .9s}
+  #next.show,#wishbar.show,#surprise.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:opacity .9s ease,transform .9s ease}
+  #next{bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;white-space:nowrap}
+  #next .dots{display:flex;gap:6px}
+  #next .dots i{width:6px;height:6px;border-radius:50%;border:1px solid #ffd98a}
+  #next .dots i.on{background:#ffd98a}
+  #next b{font:500 19px 'Dancing Script',cursive;color:#fff3da;text-shadow:0 0 10px rgba(255,200,120,.8),0 1px 4px #000}
+  #next button{pointer-events:auto;width:72px;height:72px;min-height:0;padding:0;border:0;background:none;border-radius:50%}
+  #next button:hover{background:none}
+  #next button:focus-visible{outline:2px dashed #ffd98a}
+  #next svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,190,110,.55));animation:nhun 2.2s ease-in-out infinite}
+  @keyframes nhun{50%{transform:translateY(-6px)}}
+  #wishbar{bottom:calc(66px + env(safe-area-inset-bottom));width:min(92vw,400px);display:flex;gap:8px}
+  #wishbar input{flex:1;min-width:0;margin:0;border-radius:99px;text-align:center;border-color:rgba(255,217,138,.7);background:rgba(28,10,30,.85)}
+  #wishbar button{flex:none;background:#b4233c;border-color:#ffd98a;font-size:15px}
+  #surprise{bottom:calc(126px + env(safe-area-inset-bottom));width:min(92vw,380px);text-align:center;padding:12px 18px;border-radius:22px;background:rgba(28,10,30,.82);border:1px solid rgba(255,217,138,.55)}
+  #surprise h3{font:400 28px 'Pinyon Script',cursive;color:#ffe9b8}
+  #surprise p{font-size:17px;line-height:1.5}
   #finale{position:fixed;left:0;right:0;top:0;display:none;text-align:center;padding:max(3vh,env(safe-area-inset-top)) 16px 40px;pointer-events:none;
-          background:linear-gradient(rgba(3,7,9,.85) 60%,transparent)}
+          background:linear-gradient(rgba(10,6,18,.85) 60%,transparent)}
   #finale.show{display:block;animation:mo 1.4s ease}
   #finale [data-txt]{display:block;font-family:'Pinyon Script',cursive;line-height:1.15;color:#fff6dc;text-shadow:0 0 12px rgba(255,214,120,.9),0 0 36px rgba(255,170,60,.55)}
   #f1{font-size:clamp(44px,min(13vw,9vh),110px)}
@@ -36,8 +47,16 @@ document.body.insertAdjacentHTML('beforeend', `
     <span data-txt id="f1">Merry Christmas</span><span data-txt id="f2"></span><span data-txt id="f3">Thank you for opening every part of this gift 🎄</span>
     <div class="row"><button id="save" class="on">📸 Save card</button></div>
   </div>
-  <dialog id="step"><div class="dots"></div><h2></h2><div class="big"></div><div class="txt"></div>
-    <input maxlength="36" placeholder="e.g. A happy new year"><div class="row"><button class="on"></button></div></dialog>
+  <form id="wishbar" autocomplete="off"><input maxlength="36" placeholder="Type your wish..." aria-label="Your wish" enterkeyhint="send"><button>Send ✨</button></form>
+  <div id="surprise" role="status"><h3></h3><p></p></div>
+  <div id="next"><div class="dots"></div><b></b><button type="button">
+    <svg viewBox="0 0 72 72" aria-hidden="true">
+      <circle cx="36" cy="40" r="26" fill="#b4233c" stroke="#ffd98a" stroke-width="2.5"/>
+      <circle cx="36" cy="40" r="20.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 5"/>
+      <path d="M26 41H45M38 33L46 41L38 49" fill="none" stroke="#fff6dc" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path fill="#2f8a57" d="M36 15C30 4 20 6 15 8C20 10 20 14 17 18C24 20 31 19 36 15ZM36 15C42 4 52 6 57 8C52 10 52 14 55 18C48 20 41 19 36 15Z"/>
+      <g fill="#ef3f58" stroke="#ffd0d6" stroke-width=".8"><circle cx="32" cy="15" r="4"/><circle cx="40" cy="15" r="4"/><circle cx="36" cy="10" r="4"/></g>
+    </svg></button></div>
 `);
 $('f2').textContent = toName || 'You';
 // nút tạo link chỉ dành cho người gửi: thêm ?tao vào cuối đường dẫn để hiện
@@ -50,26 +69,24 @@ function toast(text, ms=3200){ $('toast').textContent = text; $('toast').classLi
 let queue = [];
 const after = (sec, fn) => queue.push({ at: T + sec, fn });
 
-/* ---------- Thẻ hướng dẫn: không đóng ngang được, phải làm mới đi tiếp ---------- */
-const dlg = $('step'), input = dlg.querySelector('input'), okBtn = dlg.querySelector('button');
-let onOk = null;
-dlg.addEventListener('cancel', e => e.preventDefault());
-let pending = false;   // bấm Esc hai lần vẫn đóng được thẻ, nên mở lại để chuỗi không bị kẹt
-dlg.addEventListener('close', () => { if(pending) dlg.showModal(); });
-function card(step, title, icon, text, ok, done, ask=false){
-  dlg.querySelector('.dots').innerHTML = [1,2,3,4].map(i => `<i class="${i<=step?'on':''}"></i>`).join('');
-  dlg.querySelector('h2').textContent = title; dlg.querySelector('.big').textContent = icon;
-  dlg.querySelector('.txt').textContent = text; okBtn.textContent = ok;
-  input.hidden = !ask; input.value = ''; onOk = done;
-  pending = true;
-  if(!dlg.open) dlg.showModal();
+/* ---------- Mũi tên đi tiếp: không che màn hình, bạn ấy chạm khi nào sẵn sàng ---------- */
+const next = $('next'), bar = $('wishbar'), input = bar.querySelector('input'), surprise = $('surprise');
+let onNext = null, onWish = null;
+function arrow(step, label, fn){
+  next.querySelector('.dots').innerHTML = [1,2,3,4].map(i => `<i class="${i<=step?'on':''}"></i>`).join('');
+  next.querySelector('b').textContent = label; next.querySelector('button').setAttribute('aria-label', label);
+  onNext = fn; next.classList.add('show');
 }
-okBtn.onclick = () => {
-  const value = input.value.trim();
-  if(!input.hidden && !value){ input.focus(); input.placeholder = 'Type your wish first ✨'; return; }
-  pending = false; dlg.close(); onOk && onOk(value);
+next.querySelector('button').onclick = () => {
+  const fn = onNext; onNext = null; next.classList.remove('show'); fn && fn();
 };
-input.onkeydown = e => { if(e.key === 'Enter') okBtn.click(); };
+bar.onsubmit = e => {
+  e.preventDefault();
+  const value = input.value.trim();
+  if(!value){ input.focus(); input.placeholder = 'Type your wish first ✨'; return; }
+  input.blur(); bar.classList.remove('show');
+  const fn = onWish; onWish = null; fn && fn(value);
+};
 
 /* ---------- Vuốt để xoay cây ---------- */
 let spin = 0, vel = 0, drag = null;
@@ -218,7 +235,7 @@ function drawGame(dt){
     flake(f.x + (goal.x-f.x)*e, f.y + (goal.y-f.y)*e, f.r*(1 - .65*k), f.a + k*6);
     if(k >= 1) game.flying.splice(i,1);
   }
-  $('hud').textContent = `❄️ Pick up the snowflakes: ${Math.min(10, game.got)}/10`;
+  $('hud').textContent = `❄️ Tap or swipe the snowflakes: ${Math.min(10, game.got)}/10`;
   if(game.got >= 10 && !game.flying.length){ const done = game.done; endGame(); fireworks(5); done(); }
 }
 
@@ -232,14 +249,18 @@ const GIFTS = [
   { title:'A little surprise', icon:'🎆', ok:'Fireworks!', text:'May your new year be as bright as the sky tonight.' }
 ];
 let started = false;
-const stepWish = () => card(1, 'Make a wish', '🌠', 'Type one wish. It is not sent anywhere, it only flies up to the sky.', 'Send it up ✨',
-  text => sendWish(text, () => after(1.2, stepName)), true);
-const stepName = () => card(2, 'Look up', '✨', 'The stars have something to tell you.', 'Show me', () => showName(() => after(.6, stepGame)));
-const stepGame = () => card(3, 'Catch the snow', '❄️', 'Tap or swipe to pick up 10 snowflakes and unlock a secret gift.', 'Start', () => startGame(() => after(1.6, stepGift)));
-const stepGift = () => {
+const stepWish = () => arrow(1, 'Make a wish', () => {
+  input.value = ''; input.placeholder = 'Type your wish...'; bar.classList.add('show');
+  onWish = text => sendWish(text, () => after(1.2, stepName));
+});
+const stepName = () => arrow(2, 'Look up', () => showName(() => after(.6, stepGame)));
+const stepGame = () => arrow(3, 'Catch the snow', () => startGame(() => after(1.6, stepGift)));
+const stepGift = () => arrow(4, 'Open your surprise', () => {
   const g = GIFTS[Math.random()*3|0];
-  card(4, g.title, g.icon, g.text, g.ok, () => { fireworks(10); meteorWave(); after(3.6, finale); });
-};
+  surprise.querySelector('h3').textContent = `${g.icon} ${g.title}`; surprise.querySelector('p').textContent = g.text;
+  surprise.classList.add('show'); fireworks(8); meteorWave();
+  after(2.5, () => arrow(4, g.ok, () => { surprise.classList.remove('show'); fireworks(10); after(3, finale); }));
+});
 function finale(){
   $('msg').classList.add('an'); $('finale').classList.add('show');
   [['f1',300,2600],['f2',2700,2600],['f3',5200,1600]].forEach(([id,delay,duration]) =>
@@ -254,7 +275,7 @@ function saveCard(){
   const q = DPR, c = document.createElement('canvas'), g = c.getContext('2d');
   c.width = W*q; c.height = H*q;
   if(gl) gl.drawArrays(gl.POINTS, 0, COUNT);                    // chụp ngay sau khi vẽ lại
-  g.fillStyle = '#030709'; g.fillRect(0,0,c.width,c.height);
+  g.fillStyle = '#0d0816'; g.fillRect(0,0,c.width,c.height);
   g.drawImage(glc, 0, 0); g.drawImage(cv, 0, 0);
   g.scale(q,q); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowBlur = 14;
   document.querySelectorAll('#finale [data-txt]').forEach(el => {
@@ -297,7 +318,7 @@ window.veThem = dt => {
   if(!started && T >= AT.write + 15){ started = true; stepWish(); }   // đợi lời chúc viết xong
 };
 window.xoaThem = () => {
-  pending = false; if(dlg.open) dlg.close();
+  onNext = onWish = null; input.blur(); for(const el of [next, bar, surprise]) el.classList.remove('show');
   if(game) endGame();
   queue = []; wish = words = null; wishStars = []; spin = vel = 0; started = false;
   $('msg').classList.remove('an'); $('finale').classList.remove('show');
