@@ -49,7 +49,7 @@
 </head>
 <body>
 
-<iframe id="tree" title="Christmas tree" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<iframe id="tree" title="Christmas tree" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen></iframe>
 
 <main id="stage">
   <header class="text"><h1 id="title">&#8203;</h1></header>
@@ -126,7 +126,7 @@ function sprite(color, star){
   return c;
 }
 const SPR = [sprite('#ffb3cb'), sprite('#ffe3ec'), sprite('#ffd9a0'), sprite('#d9b8ff'), sprite('#ffe9b8', true), sprite('#ffc4d8', true)];
-let W, H, cx, cy, motes = [], drift = [], emitting = 0, emitted = 0, last = performance.now();
+let W, H, cx, cy, motes = [], drift = [], emitting = 0, emitted = 0, last = performance.now(), shoots = [], nextShoot = .6;
 function size(){
   const q = Math.min(devicePixelRatio||1, 1.5); W = innerWidth; H = innerHeight; cx = W/2; cy = H*.52;
   cv.width = W*q; cv.height = H*q; ctx.setTransform(q,0,0,q,0,0);
@@ -142,6 +142,21 @@ function frame(now){
   const dt = Math.min(.05, (now-last)/1000); last = now;
   ctx.clearRect(0,0,W,H);
   ctx.globalCompositeOperation = 'lighter';
+  if((nextShoot -= dt) <= 0){
+    nextShoot = rnd(3.2, 1.6);
+    for(let i = 2 + Math.random()*3|0; i--;) shoots.push({ x:rnd(W*1.3, W*.2), y:rnd(H*.3, -20), v:rnd(900, 560), t:-i*rnd(.3,.15), life:rnd(1,.6) });
+  }
+  for(let i=shoots.length;i--;){
+    const m = shoots[i];
+    if((m.t += dt) < 0) continue;
+    if(m.t > m.life){ shoots.splice(i,1); continue; }
+    m.x -= m.v*.86*dt; m.y += m.v*.5*dt;
+    const g = ctx.createLinearGradient(m.x, m.y, m.x + 95, m.y - 55);
+    g.addColorStop(0, '#fff'); g.addColorStop(.3, 'rgba(255,205,220,.6)'); g.addColorStop(1, 'rgba(255,205,220,0)');
+    ctx.globalAlpha = Math.min(1, m.t*8, (m.life - m.t)*3); ctx.strokeStyle = g; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + 95, m.y - 55); ctx.stroke();
+    ctx.drawImage(SPR[1], m.x - 7, m.y - 7, 14, 14);
+  }
   for(const d of drift){
     d.y -= d.v*dt; if(d.y < -12) d.y = H+12;
     ctx.globalAlpha = .15 + .45*(.5 + .5*Math.sin(now/900 + d.p));

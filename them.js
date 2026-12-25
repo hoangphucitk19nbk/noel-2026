@@ -368,6 +368,8 @@ function drawViolin(dt){
   const v = viol, t = v.t += dt;
   const k = Math.min(H*.68/400, W*.9/330), ang = -.42, co = Math.cos(ang), si = Math.sin(ang);
   const at = (x,y) => [W/2 + ((x-100)*co - (y-230)*si)*k, H*.5 + ((x-100)*si + (y-230)*co)*k];
+  // tiếng đàn bị ngắt giữa chừng thì cảnh đàn đợi (tối đa 20 giây) để nghe trọn bài
+  if(v.file && v.i >= 0 && !muted && v.file.paused && !v.file.ended && (v.waited || 0) < 20){ v.waited = (v.waited || 0) + dt; v.end += dt; }
   const out = smooth(v.end, v.end + 2, t), z = Math.max(.65, Math.min(1.3, k));
 
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .66*smooth(0,1.2,t)*(1-out);
@@ -379,7 +381,7 @@ function drawViolin(dt){
     v.from = v.next; v.len = beats*BEAT; v.next += v.len;
     if(v.i === 0){
       toast(v.file ? 'Last Christmas 🎻' : 'Silent Night 🎻', 5000);
-      if(v.file && !muted){ v.file.muted = false; v.file.currentTime = 0; v.file.play().catch(() => { v.file = null; }); }
+      if(v.file && !muted){ v.file.muted = false; v.file.currentTime = 0; v.file.play().catch(() => toast('Tap the screen to hear the violin 🎻', 5000)); }
     }
     if(!v.file) violinNote(freq, v.len);
     const [bx,by] = at(100, 290); glyph(bx, by); burst(bx, by, 7, 90);
@@ -402,6 +404,10 @@ function drawViolin(dt){
 
   if(t > v.end + 2.1){ const done = v.done; endViolin(); done(); }
 }
+window.giuDan = () => {
+  const f = viol && viol.file;
+  if(f && viol.i >= 0 && !muted && f.paused && !f.ended && viol.t < viol.end){ f.muted = false; f.play().catch(() => {}); }
+};
 function endViolin(){
   if(!viol) return;
   if(viol.file) viol.file.pause();

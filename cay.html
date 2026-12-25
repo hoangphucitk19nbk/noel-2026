@@ -326,9 +326,9 @@ function drawMoon(){
   ctx.fillStyle = `rgba(255,246,220,${.85*a})`; ctx.beginPath(); ctx.arc(m.x,m.y,m.r,0,TAU); ctx.fill();
 }
 /* ---------- Sao băng bay nhanh theo từng đợt ---------- */
-let meteors = [], nextWave = 9;
+let meteors = [], nextWave = 1.5;
 function meteorWave(){
-  const n = 5 + Math.random()*6 | 0, dir = Math.random() < .5 ? 1 : -1;      // cả đợt bay cùng một hướng
+  const n = 3 + Math.random()*6 | 0, dir = Math.random() < .5 ? 1 : -1;      // cả đợt bay cùng một hướng
   const slope = rnd(.62,.38), sc = Math.max(.65, Math.min(1.2, W/900));
   for(let i=0;i<n;i++){
     const v = rnd(1500,900)*sc;
@@ -338,7 +338,7 @@ function meteorWave(){
   }
 }
 function drawMeteors(dt){
-  if(T >= nextWave){ meteorWave(); nextWave = T + rnd(5.5,3); }
+  if(T >= nextWave){ meteorWave(); nextWave = T + rnd(3.6,2); }
   ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
   for(let i=meteors.length;i--;){
     const m = meteors[i];
@@ -394,8 +394,8 @@ function frame(now){
   ctx.clearRect(0,0,W,H);
   drawMoon();
 
-  drawMeteors(dt);
   window.veThem && window.veThem(dt);
+  drawMeteors(dt);
 
   ctx.globalCompositeOperation = 'lighter';
   if(T > AT.heart && T - dt <= AT.heart) burst(tree.cx, tree.base - tree.h*1.06, 60, tree.h*.35);
@@ -412,7 +412,7 @@ function frame(now){
 function reset(){
   window.xoaThem && window.xoaThem();
   writing.forEach(a => a.cancel()); writing = [];
-  T = AT.spiral - .2; written = false; sparks = []; meteors = []; nextWave = 9;
+  T = AT.spiral - .2; written = false; sparks = []; meteors = []; nextWave = 1.5;
   $('msg').classList.remove('show'); document.body.classList.remove('done');
 }
 
@@ -503,7 +503,7 @@ function setMusic(on){
       else setMusic(false);
     });
     else startSynth();
-  } else { bgm.pause(); clearInterval(timer); ac && ac.suspend(); }
+  } else { bgm.pause(); $('violinFile').pause(); clearInterval(timer); ac && ac.suspend(); }
 }
 $('music').onclick = () => { muted = playing; setMusic(!playing); };
 function firstTouch(e){     // trình duyệt chặn tự phát nhạc: bật ở cú chạm đầu tiên
@@ -511,10 +511,23 @@ function firstTouch(e){     // trình duyệt chặn tự phát nhạc: bật �
   if(!playing && !muted && !(e.target.closest && e.target.closest('#music'))) setMusic(true);
 }
 addEventListener('click', firstTouch); addEventListener('keydown', firstTouch);
+/* điện thoại hay tự ngắt tiếng (tắt màn hình, chuyển ứng dụng): cứ chạm hoặc quay lại là phát tiếp */
+function keepMusic(){
+  if(!playing || document.hidden) return;
+  if(ac && ac.state !== 'running') ac.resume();
+  if(!held && useFile && bgm.paused) bgm.play().catch(() => {});
+  window.giuDan && window.giuDan();
+}
+let lock = null;
+function keepAwake(){          // giữ màn hình sáng trong lúc bạn ấy ngồi xem
+  if(!navigator.wakeLock || (lock && !lock.released) || document.hidden) return;
+  navigator.wakeLock.request('screen').then(l => lock = l).catch(() => {});
+}
+for(const type of ['pointerup','touchend','click']) addEventListener(type, () => { keepMusic(); keepAwake(); }, true);
+setInterval(keepMusic, 2000);
 document.addEventListener('visibilitychange', () => {
-  if(!playing) return;
-  if(document.hidden){ bgm.pause(); ac && ac.suspend(); }
-  else if(useFile) bgm.play(); else ac && ac.resume();
+  if(document.hidden){ bgm.pause(); $('violinFile').pause(); ac && ac.suspend(); }
+  else { keepMusic(); keepAwake(); }
 });
 
 /* ---------- Tạo link riêng ---------- */
