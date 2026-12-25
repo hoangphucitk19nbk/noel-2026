@@ -37,6 +37,8 @@ css.textContent = `
   #f2{font-size:clamp(56px,min(18vw,12vh),150px);color:#ffe29a}
   #finale #f3{font-family:'Dancing Script',cursive;font-size:clamp(17px,min(4.6vw,2.6vh),26px);color:#eef3ea;margin-top:6px;text-shadow:0 1px 8px #000}
   #finale .row{justify-content:center;pointer-events:auto}
+  body.land #surprise{left:auto;right:1.5vw;width:33vw;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateY(16px)}
+  body.land #surprise.show{transform:none}
   body.land #finale{left:auto;right:1.5vw;width:33vw;top:50%;transform:translateY(-50%);padding:0;background:none}
   body.land #f1{font-size:clamp(30px,min(4.6vw,9vh),96px)}
   body.land #f2{font-size:clamp(40px,min(6.4vw,13vh),130px)}
@@ -188,7 +190,13 @@ const easeR = v => 1 - Math.pow(1-v, 3);
 /* ---------- Tên bằng sao ---------- */
 let words = null;
 function showName(done){
-  const pts = textPoints(toName || 'You', W/2, H*(land?.3:.19), W*.86, Math.min(150, W*.2, H*.16)).pts;
+  const name = (toName || 'You').normalize('NFC');
+  let pts;
+  if(land){                                          // cột chữ bên phải, không đè lên cây
+    const words = name.split(' '), lines = words.length > 3 ? [name] : words;
+    const size = Math.min(150, W*.13, H*.17), gap = size*1.05;
+    pts = lines.flatMap((w,i) => textPoints(w, W*.825, H*.47 + (i - (lines.length-1)/2)*gap, W*.27, size, 3).pts);
+  } else pts = textPoints(name, W/2, H*.19, W*.86, Math.min(150, W*.2, H*.16)).pts;
   $('msg').classList.add('an');
   words = { t:0, done, list: pts.map(([x,y]) => ({ x, y, sx:rnd(W), sy:rnd(-H*.1, H*.6), d:rnd(.8) })) };
 }
@@ -199,7 +207,8 @@ function drawName(dt){
   for(const q of words.list){
     const k = smooth(q.d, q.d+1.8, t), out = smooth(5.8 + q.d*.5, 7 + q.d*.5, t);
     const x = q.sx + (q.x - q.sx)*k + out*(q.sx - q.x)*.15, y = q.sy + (q.y - q.sy)*k - out*40;
-    dot(SP.white, x, y, 6 + 2*Math.sin(t*6 + q.d*40), 1-out);
+    dot(SP.white, x, y, 7 + 2*Math.sin(t*6 + q.d*40), 1-out);
+    if(k > .9) dot(SP.pink, x, y, 11, (1-out)*.35);
   }
   if(t > 7.6){ const done = words.done; words = null; $('msg').classList.remove('an'); done(); }
 }
@@ -249,9 +258,9 @@ function playViolin(done){
   const list = [];
   for(const part of SHAPE()) for(const [x,y] of part.pts)
     list.push({ x, y, img:part.img, size:part.size, a:part.a, sx:rnd(W), sy:rnd(H*.9, -40), d:rnd(.9) });
-  const file = $('violinFile');
-  viol = { t:0, list, done, i:-1, next:2.4, len:BEAT, from:2.4, file: file.getAttribute('src') ? file : null, end:0 };
-  viol.end = 2.4 + SONG.reduce((sum,n) => sum + n[1], 0)*BEAT + .4;
+  const file = $('violinFile'), ready = !file.error && file.readyState > 0;
+  viol = { t:0, list, done, i:-1, next:2.4, len:BEAT, from:2.4, file: ready ? file : null, end:0 };
+  viol.end = 2.4 + (ready ? Math.min(30, file.duration || 30) : SONG.reduce((sum,n) => sum + n[1], 0)*BEAT) + .4;   // file dài thì lấy 30 giây đầu
   $('msg').classList.add('an');
 }
 function drawViolin(dt){
@@ -265,10 +274,13 @@ function drawViolin(dt){
   ctx.fillStyle = '#0a0612'; ctx.fillRect(0,0,W,H);
 
   // nốt nhạc: tới lượt nào thì kéo nốt đó
-  if(t >= v.next && v.i < SONG.length - 1){
-    const [freq, beats] = SONG[++v.i];
+  if(t >= v.next && t < v.end - .4 && (v.file || v.i < SONG.length - 1)){
+    const [freq, beats] = v.file ? [0, 1.6] : SONG[v.i + 1]; v.i++;
     v.from = v.next; v.len = beats*BEAT; v.next += v.len;
-    if(v.i === 0){ toast('Silent Night 🎻', 5000); if(v.file){ v.file.currentTime = 0; v.file.play().catch(() => {}); } }
+    if(v.i === 0){
+      toast(v.file ? 'Last Christmas 🎻' : 'Silent Night 🎻', 5000);
+      if(v.file && !muted){ v.file.currentTime = 0; v.file.play().catch(() => {}); }
+    }
     if(!v.file) violinNote(freq, v.len);
     const [bx,by] = at(100, 290); glyph(bx, by); burst(bx, by, 7, 90);
   }
@@ -298,7 +310,10 @@ function endViolin(){
 
 /* ---------- Nhặt 10 bông tuyết: tuyết rơi xuống và nằm lại, chạm hoặc vuốt để nhặt ---------- */
 let game = null, pressing = false;
-function startGame(done){ game = { got:0, next:0, flakes:[], flying:[], done }; $('msg').classList.add('an'); $('hud').style.display = 'block'; holdMusic(true); }
+function startGame(done){ game = { got:0, next:0, flakes:[], flying:[], done }; $('msg').classList.add('an'); $('hud').style.display = 'block'; holdMusic(true);
+  const file = $('violinFile');                    // đang ở trong cú chạm mũi tên: điện thoại mới cho phát file về sau
+  if(!file.error){ file.muted = true; file.play().then(() => { file.pause(); file.muted = false; }).catch(() => { file.muted = false; }); }
+}
 function endGame(){ game = null; $('hud').style.display = 'none'; $('msg').classList.remove('an'); }
 function pick(x,y){
   if(!game) return;
