@@ -94,7 +94,7 @@
 </nav>
 
 <!-- MUỐN DÙNG NHẠC MP3 RIÊNG: dán link vào src, ví dụ src="nhac.mp3". Để trống thì dùng nhạc hộp tự phát. -->
-<audio id="bgm" src="" loop preload="auto"></audio>
+<audio id="bgm" src="nen.mp3" loop preload="auto"></audio>
 <!-- BẢN VIOLIN RIÊNG (ví dụ Last Christmas): đặt file tên violin.mp3 cạnh trang này. Chưa có file thì trang tự chơi Silent Night. -->
 <audio id="violinFile" src="violin.mp3" preload="auto"></audio>
 
@@ -498,7 +498,10 @@ function setMusic(on){
   $('music').classList.toggle('on', on);
   if(on){
     if(held){ ac && ac.resume(); }
-    else if(useFile) bgm.play().catch(() => setMusic(false));
+    else if(useFile) bgm.play().catch(e => {          // chưa có file nhạc thì tự đàn
+      if(bgm.error || e.name === 'NotSupportedError'){ useFile = false; if(playing) startSynth(); }
+      else setMusic(false);
+    });
     else startSynth();
   } else { bgm.pause(); clearInterval(timer); ac && ac.suspend(); }
 }
