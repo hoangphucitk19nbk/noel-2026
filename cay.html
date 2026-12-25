@@ -101,7 +101,7 @@
 <script>
 /* ====== SỬA LỜI CHÚC Ở ĐÂY ====== */
 const CONFIG = {
-  wish: "Chúc bạn một mùa Giáng sinh thật ấm áp, luôn bình an, hạnh phúc và đong đầy yêu thương bên những người thân yêu.",
+  wish: "May this Christmas bring warmth to your heart, quiet peace to your days, and countless bright moments to remember.",
   to:   "Quynh Nhu",   // tên người nhận (hoặc thêm vào link: #ten=Lan)
   from: "",   // tên người gửi  (hoặc thêm vào link: #tu=Phúc)
 };
@@ -110,7 +110,7 @@ const CONFIG = {
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.hash.slice(1) || location.search);
 const toName = params.get('ten') || CONFIG.to, fromName = params.get('tu') || CONFIG.from;
-$('to').textContent = toName ? `Gửi ${toName} thân mến` : 'Gửi bạn thân mến';
+$('to').textContent = toName ? `Dear ${toName},` : 'Dear friend,';
 $('from').textContent = fromName ? `— ${fromName} —` : '';
 $('wish').textContent = CONFIG.wish;
 

@@ -23,14 +23,12 @@ css.textContent = `
   #next button:focus-visible{outline:2px dashed #ffd98a}
   #next svg{display:block;width:100%;height:100%;animation:nhun 2.6s ease-in-out infinite}
   @keyframes nhun{50%{transform:translateX(3px)}}
-  #wishbar{top:max(7vh,env(safe-area-inset-top));bottom:auto;width:min(92vw,440px);padding:22px 22px 18px;border-radius:6px 6px 14px 14px;color:#6a2b38;text-align:left;
-    background:linear-gradient(135deg,#fffaf0,#f7ead2);box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 0 40px rgba(190,140,80,.25);border:1px solid #e6cf9f}
-  #wishbar h3{font:400 34px 'Pinyon Script',cursive;color:#a3263c;line-height:1.2}
-  #wishbar textarea{display:block;width:100%;height:min(30vh,224px);margin-top:6px;padding:0 4px;border:0;outline:0;resize:none;color:#4a1f2b;font:500 22px/32px 'Dancing Script',cursive;
-    background:repeating-linear-gradient(transparent 0 31px,rgba(163,38,60,.25) 31px 32px);background-attachment:local;user-select:text;-webkit-user-select:text}
-  #wishbar textarea::placeholder{color:rgba(106,43,56,.45)}
-  #wishbar .foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:17px}
-  #wishbar button{background:#b4233c;border-color:#e2b765;font-size:17px;padding:8px 20px}
+  #wishbar{top:max(3vh,env(safe-area-inset-top));bottom:auto;width:min(96vw,540px,82vh);aspect-ratio:1;padding:0;border:0;border-radius:14px;
+    background:#fbe6c0 url(thiep.jpg) center/cover;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+  #wishbar textarea{position:absolute;left:19%;right:19%;top:23%;width:62%;height:44%;padding:0;border:0;outline:0;resize:none;background:transparent;text-align:center;
+    color:#7a1f2e;font:500 clamp(18px,5.2vw,25px)/1.5 'Dancing Script',cursive;user-select:text;-webkit-user-select:text}
+  #wishbar textarea::placeholder{color:rgba(122,31,46,.45)}
+  #wishbar button{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);white-space:nowrap;background:#b4233c;border-color:#e2b765;font-size:16px;padding:7px 18px}
   #surprise{bottom:calc(136px + env(safe-area-inset-bottom));width:min(92vw,380px);text-align:center;padding:12px 18px;border-radius:22px;background:rgba(28,10,30,.82);border:1px solid rgba(255,217,138,.55)}
   #surprise h3{font:400 28px 'Pinyon Script',cursive;color:#ffe9b8}
   #surprise p{font-size:17px;line-height:1.5}
@@ -63,9 +61,8 @@ document.body.insertAdjacentHTML('beforeend', `
   </div>
   <button id="save" class="on" type="button">📸 Save card</button>
   <form id="wishbar" autocomplete="off">
-    <h3>Dear Santa,</h3>
     <textarea maxlength="140" placeholder="Write your wish here..." aria-label="Your wish"></textarea>
-    <div class="foot"><span>🎄</span><button>Send it up ✨</button></div>
+    <button>Send it up ✨</button>
   </form>
   <div id="surprise" role="status"><h3></h3><p></p></div>
   <div id="next"><div class="txt"><div class="dots"></div><b></b></div><button type="button">
