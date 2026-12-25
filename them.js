@@ -23,9 +23,14 @@ css.textContent = `
   #next button:focus-visible{outline:2px dashed #ffd98a}
   #next svg{display:block;width:100%;height:100%;animation:nhun 2.6s ease-in-out infinite}
   @keyframes nhun{50%{transform:translateX(3px)}}
-  #wishbar{bottom:calc(66px + env(safe-area-inset-bottom));width:min(92vw,400px);display:flex;gap:8px}
-  #wishbar input{flex:1;min-width:0;margin:0;border-radius:99px;text-align:center;border-color:rgba(255,217,138,.7);background:rgba(28,10,30,.85)}
-  #wishbar button{flex:none;background:#b4233c;border-color:#ffd98a;font-size:15px}
+  #wishbar{top:max(7vh,env(safe-area-inset-top));bottom:auto;width:min(92vw,440px);padding:22px 22px 18px;border-radius:6px 6px 14px 14px;color:#6a2b38;text-align:left;
+    background:linear-gradient(135deg,#fffaf0,#f7ead2);box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 0 40px rgba(190,140,80,.25);border:1px solid #e6cf9f}
+  #wishbar h3{font:400 34px 'Pinyon Script',cursive;color:#a3263c;line-height:1.2}
+  #wishbar textarea{display:block;width:100%;height:min(30vh,224px);margin-top:6px;padding:0 4px;border:0;outline:0;resize:none;color:#4a1f2b;font:500 22px/32px 'Dancing Script',cursive;
+    background:repeating-linear-gradient(transparent 0 31px,rgba(163,38,60,.25) 31px 32px);background-attachment:local;user-select:text;-webkit-user-select:text}
+  #wishbar textarea::placeholder{color:rgba(106,43,56,.45)}
+  #wishbar .foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:17px}
+  #wishbar button{background:#b4233c;border-color:#e2b765;font-size:17px;padding:8px 20px}
   #surprise{bottom:calc(136px + env(safe-area-inset-bottom));width:min(92vw,380px);text-align:center;padding:12px 18px;border-radius:22px;background:rgba(28,10,30,.82);border:1px solid rgba(255,217,138,.55)}
   #surprise h3{font:400 28px 'Pinyon Script',cursive;color:#ffe9b8}
   #surprise p{font-size:17px;line-height:1.5}
@@ -36,7 +41,8 @@ css.textContent = `
   #f1{font-size:clamp(44px,min(13vw,9vh),110px)}
   #f2{font-size:clamp(56px,min(18vw,12vh),150px);color:#ffe29a}
   #finale #f3{font-family:'Dancing Script',cursive;font-size:clamp(17px,min(4.6vw,2.6vh),26px);color:#eef3ea;margin-top:6px;text-shadow:0 1px 8px #000}
-  #finale .row{justify-content:center;pointer-events:auto}
+  #save{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom));min-height:34px;padding:5px 12px;font-size:12px;opacity:0;visibility:hidden}
+  #save.show{opacity:1;visibility:visible}
   body.land #surprise{left:auto;right:1.5vw;width:33vw;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateY(16px)}
   body.land #surprise.show{transform:none}
   body.land #finale{left:auto;right:1.5vw;width:33vw;top:50%;transform:translateY(-50%);padding:0;background:none}
@@ -54,9 +60,13 @@ document.body.insertAdjacentHTML('beforeend', `
   <div id="toast" role="status"></div>
   <div id="finale" aria-live="polite">
     <span data-txt id="f1">Merry Christmas</span><span data-txt id="f2"></span><span data-txt id="f3">Thank you for opening every part of this gift 🎄</span>
-    <div class="row"><button id="save" class="on">📸 Save card</button></div>
   </div>
-  <form id="wishbar" autocomplete="off"><input maxlength="36" placeholder="Type your wish..." aria-label="Your wish" enterkeyhint="send"><button>Send ✨</button></form>
+  <button id="save" class="on" type="button">📸 Save card</button>
+  <form id="wishbar" autocomplete="off">
+    <h3>Dear Santa,</h3>
+    <textarea maxlength="140" placeholder="Write your wish here..." aria-label="Your wish"></textarea>
+    <div class="foot"><span>🎄</span><button>Send it up ✨</button></div>
+  </form>
   <div id="surprise" role="status"><h3></h3><p></p></div>
   <div id="next"><div class="txt"><div class="dots"></div><b></b></div><button type="button">
     <svg viewBox="0 0 54 54" aria-hidden="true">
@@ -77,7 +87,7 @@ let queue = [];
 const after = (sec, fn) => queue.push({ at: T + sec, fn });
 
 /* ---------- Mũi tên đi tiếp: không che màn hình, bạn ấy chạm khi nào sẵn sàng ---------- */
-const next = $('next'), bar = $('wishbar'), input = bar.querySelector('input'), surprise = $('surprise');
+const next = $('next'), bar = $('wishbar'), input = bar.querySelector('textarea'), surprise = $('surprise');
 let onNext = null, onWish = null;
 function arrow(step, label, fn){
   next.querySelector('.dots').innerHTML = [1,2,3,4].map(i => `<i class="${i<=step?'on':''}"></i>`).join('');
@@ -121,16 +131,26 @@ async function sendWish(text, done){
   const now = round;
   try{ await document.fonts.load("500 80px 'Dancing Script'", text); }catch(e){}
   if(now !== round) return;                                     // đã bấm vẽ lại trong lúc chờ
-  const cy = H*.46;
-  let t = textPoints(text, W/2, cy, W*.9, Math.min(72, H*.09), 2, "'Dancing Script', cursive", '500');
-  const keep = Math.max(1, t.pts.length/950);
+  text = text.replace(/\s+/g, ' ');
+  const cy = H*.46, maxW = Math.min(W*.9, 900), face = "'Dancing Script', cursive";
+  const size = text.length <= 20 ? Math.min(72, H*.09) : Math.max(28, Math.min(52, W*.095, H*.065));
+  const probe = document.createElement('canvas').getContext('2d'); probe.font = `500 ${size}px ${face}`;
+  const lines = [''];
+  for(const word of text.split(' ')){
+    const cur = lines[lines.length-1], joined = cur ? cur+' '+word : word;
+    if(cur && probe.measureText(joined).width > maxW) lines.push(word); else lines[lines.length-1] = joined;
+  }
+  const parts = lines.map((line,i) => textPoints(line, W/2, cy + (i - (lines.length-1)/2)*size*1.25, maxW, size, 2, face, '500'));
+  const width = Math.max(...parts.map(t => t.w)), pts = parts.flatMap(t => t.pts);
+  const keep = Math.max(1, pts.length/1500);
   const list = [];
-  for(let i=0;i<t.pts.length;i+=keep){
-    const [x,y] = t.pts[i|0], a = rnd(TAU), d = rnd(Math.max(W,H)*.6, 60);
-    list.push({ x, y, sx: x + Math.cos(a)*d, sy: y + Math.sin(a)*d, u: (x - (W/2 - t.w/2))/t.w, r: Math.random(),
+  for(let i=0;i<pts.length;i+=keep){
+    const [x,y] = pts[i|0], a = rnd(TAU), d = rnd(Math.max(W,H)*.6, 60);
+    list.push({ x, y, sx: x + Math.cos(a)*d, sy: y + Math.sin(a)*d, u: (x - (W/2 - width/2))/width, r: Math.random(),
                 img: [SP.pink, SP.white, SP.white, SP.deep][Math.random()*4|0] });
   }
-  wish = { t:0, list, cy, star:{ x: W*(.18 + Math.random()*.2), y: H*.14 }, done, boom:false };
+  wish = { t:0, list, cy, star:{ x: W*(.18 + Math.random()*.2), y: H*.14 }, done, boom:false,
+           z: Math.max(.55, Math.min(1, size/64)), hold: Math.min(3.5, Math.max(0, text.length - 20)*.035) };
   $('msg').classList.add('an');
 }
 // vị trí một hạt ở thời điểm t (hàm thuần, gọi lùi thời gian để vẽ đuôi)
@@ -140,7 +160,7 @@ function wishPos(q, t){
   const dx = q.sx - q.x, dy = q.sy - q.y;
   let x = q.x + (dx*Math.cos(swirl) - dy*Math.sin(swirl))*(1-g);
   let y = q.y + (dx*Math.sin(swirl) + dy*Math.cos(swirl))*(1-g) + Math.sin(t*3 + q.u*9)*3*g;
-  const start = 2.9 + q.u*1.1 + q.r*.25;                       // 2) tan từ trái sang phải
+  const start = 2.9 + wish.hold + q.u*1.1 + q.r*.25;                       // 2) tan từ trái sang phải
   const k = smooth(start, start + 2.1, t);
   if(k > 0){
     const e = k*k, s = wish.star;
@@ -162,28 +182,28 @@ function drawWish(dt){
   }
   if(!wish) return;
   const t = wish.t += dt;
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .6*smooth(0,.8,t)*(1-smooth(5.6,6.8,t));
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .6*smooth(0,.8,t)*(1-smooth(5.6 + wish.hold, 6.8 + wish.hold, t));
   ctx.fillStyle = '#02060a'; ctx.fillRect(0,0,W,H);
   ctx.globalCompositeOperation = 'lighter';
   for(const q of wish.list){
     const now = wishPos(q, t);
     if(now.k >= 1) continue;
     const a = smooth(0, .5, t - q.r*.4), shine = 1 + 1.3*Math.exp(-Math.pow((q.u - (t-1.7)*1.1)*9, 2));   // vệt sáng lướt qua chữ
-    if(now.g < .98 || now.k > .02) for(let j=1;j<=3;j++){ const p = wishPos(q, t - j*.05); dot(q.img, p.x, p.y, 7 - j*1.4, a*(.4 - j*.1)); }
-    dot(q.img, now.x, now.y, (5.5 + 2.5*q.r)*shine*(1 - .45*smooth(0,.35,now.k)), a*(1 - smooth(.9,1,now.k)));
+    if(now.g < .98 || now.k > .02) for(let j=1;j<=3;j++){ const p = wishPos(q, t - j*.05); dot(q.img, p.x, p.y, (7 - j*1.4)*wish.z, a*(.4 - j*.1)); }
+    dot(q.img, now.x, now.y, (5.5 + 2.5*q.r)*wish.z*shine*(1 - .45*smooth(0,.35,now.k)), a*(1 - smooth(.9,1,now.k)));
   }
-  if(t > 6.2 && !wish.boom){
+  if(t > 6.2 + wish.hold && !wish.boom){
     wish.boom = true; const s = wish.star;
     wishStars.push(s); burst(s.x, s.y, 130, 260);
   }
   if(wish.boom){
-    const b = (t - 6.2)/1.2;
+    const b = (t - 6.2 - wish.hold)/1.2;
     if(b < 1){
       ctx.strokeStyle = '#ffe9a8';
       for(const [r,w] of [[220,3],[130,1.5]]){ ctx.globalAlpha = (1-b)*.8; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(wish.star.x, wish.star.y, easeR(b)*r, 0, TAU); ctx.stroke(); }
     }
   }
-  if(t > 7.8){ const done = wish.done; wish = null; $('msg').classList.remove('an'); done(); }
+  if(t > 7.8 + wish.hold){ const done = wish.done; wish = null; $('msg').classList.remove('an'); done(); }
 }
 const easeR = v => 1 - Math.pow(1-v, 3);
 
@@ -264,9 +284,9 @@ function playViolin(done){
   const list = [];
   for(const part of SHAPE()) for(const [x,y] of part.pts)
     list.push({ x, y, img:part.img, size:part.size, a:part.a, sx:rnd(W), sy:rnd(H*.9, -40), d:rnd(.9) });
-  const file = $('violinFile'), ready = !file.error && file.readyState > 0;
+  const file = $('violinFile'), ready = !file.error;
   viol = { t:0, list, done, i:-1, next:2.4, len:BEAT, from:2.4, file: ready ? file : null, end:0 };
-  viol.end = 2.4 + (ready ? Math.min(45, file.duration || 40) : SONG.reduce((sum,n) => sum + n[1], 0)*BEAT) + .4;   // phát tối đa 45 giây
+  viol.end = 2.4 + (ready ? Math.min(45, isFinite(file.duration) && file.duration || 40) : SONG.reduce((sum,n) => sum + n[1], 0)*BEAT) + .4;   // phát tối đa 45 giây
   $('msg').classList.add('an');
 }
 function drawViolin(dt){
@@ -285,7 +305,8 @@ function drawViolin(dt){
     v.from = v.next; v.len = beats*BEAT; v.next += v.len;
     if(v.i === 0){
       toast(v.file ? 'Last Christmas 🎻' : 'Silent Night 🎻', 5000);
-      if(v.file && !muted){ v.file.currentTime = 0; v.file.play().catch(() => {}); }
+      snip = 0;
+      if(v.file && !muted){ v.file.muted = false; v.file.currentTime = 0; v.file.play().catch(() => { v.file = null; }); }
     }
     if(!v.file) violinNote(freq, v.len);
     const [bx,by] = at(100, 290); glyph(bx, by); burst(bx, by, 7, 90);
@@ -315,10 +336,12 @@ function endViolin(){
 }
 
 /* ---------- Nhặt 10 bông tuyết: tuyết rơi xuống và nằm lại, chạm hoặc vuốt để nhặt ---------- */
-let game = null, pressing = false;
+let game = null, pressing = false, snip = 0;          // snip: giây trong file violin được phát tới
+const SNIP = 1.3;                                      // mỗi bông tuyết cho bản nhạc chạy thêm chừng này
 function startGame(done){ game = { got:0, next:0, flakes:[], flying:[], done }; $('msg').classList.add('an'); $('hud').style.display = 'block'; holdMusic(true);
   const file = $('violinFile');                    // đang ở trong cú chạm mũi tên: điện thoại mới cho phát file về sau
-  if(!file.error){ file.muted = true; file.play().then(() => { file.pause(); file.muted = false; }).catch(() => { file.muted = false; }); }
+  snip = 0;
+  if(!file.error){ file.muted = true; file.play().then(() => { if(!snip) file.pause(); file.muted = false; }).catch(() => { file.muted = false; }); }
 }
 function endGame(){ game = null; $('hud').style.display = 'none'; $('msg').classList.remove('an'); }
 function pick(x,y){
@@ -329,8 +352,18 @@ function pick(x,y){
     game.flakes.splice(i,1); game.got++;
     game.flying.push({ x:f.x, y:f.y, r:f.r, a:f.a, k:0 });
     burst(f.x, f.y, 16, 130); glyph(f.x, f.y);
-    if(game.got <= 10) violinNote(SONG[game.got - 1][0], .65);   // mỗi bông một nốt
+    if(game.got <= 10) playSnip(game.got);
   }
+}
+/* mỗi bông nối tiếp bản violin thêm một đoạn; chưa có file thì tự đàn từng nốt */
+function playSnip(n){
+  const file = $('violinFile');
+  if(file.error){ violinNote(SONG[n - 1][0], .65); return; }
+  if(muted) return;
+  if(!snip) file.currentTime = 0;
+  snip = Math.max(snip, file.currentTime) + SNIP;
+  file.muted = false;
+  file.play().catch(() => violinNote(SONG[n - 1][0], .65));
 }
 function flake(x,y,r,a){
   ctx.save(); ctx.translate(x,y); ctx.rotate(a); ctx.globalAlpha = 1; ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
@@ -359,7 +392,7 @@ function drawGame(dt){
     flake(f.x + (goal.x-f.x)*e, f.y + (goal.y-f.y)*e, f.r*(1 - .65*k), f.a + k*6);
     if(k >= 1) game.flying.splice(i,1);
   }
-  $('hud').textContent = `❄️ Catch a flake, hear a note: ${Math.min(10, game.got)}/10`;
+  $('hud').textContent = `❄️ Catch a flake, hear the violin: ${Math.min(10, game.got)}/10`;
   if(game.got >= 10 && !game.flying.length){ const done = game.done; endGame(); playViolin(done); }
 }
 
@@ -374,7 +407,7 @@ const GIFTS = [
 ];
 let started = false;
 const stepWish = () => arrow(1, 'Make a wish', () => {
-  input.value = ''; input.placeholder = 'Type your wish...'; bar.classList.add('show');
+  input.value = ''; input.placeholder = 'Write your wish here...'; bar.classList.add('show');
   onWish = text => sendWish(text, () => after(1.2, stepName));
 });
 const stepName = () => arrow(2, 'Look up', () => showName(() => after(.6, stepGame)));
@@ -389,7 +422,7 @@ function finale(){
   $('msg').classList.add('an'); $('finale').classList.add('show');
   [['f1',300,2600],['f2',2700,2600],['f3',5200,1600]].forEach(([id,delay,duration]) =>
     writing.push($(id).animate([{clipPath:'inset(-60% 100% -60% -20%)'},{clipPath:'inset(-60% -20% -60% -20%)'}], {duration, delay, fill:'both'})));
-  writing.push($('save').animate([{opacity:0},{opacity:1}], {duration:800, delay:6600, fill:'both'}));
+  $('save').classList.add('show'); writing.push($('save').animate([{opacity:0},{opacity:1}], {duration:800, delay:6600, fill:'both'}));
   fireworks(12); meteorWave();
   after(5, () => fireworks(6));
 }
@@ -437,6 +470,7 @@ cv.addEventListener('pointercancel', () => { drag = null; pressing = false; });
 window.veThem = dt => {
   if(!drag){ spin += vel*dt; vel *= Math.exp(-2.5*dt); }
   if(gl) gl.uniform1f(U.uSpin, spin);
+  if(snip && $('violinFile').currentTime >= snip && !viol?.playing) $('violinFile').pause();
   drawWish(dt); drawName(dt); drawGame(dt); drawViolin(dt); drawGlyphs(dt);
   for(let i=queue.length;i--;) if(T >= queue[i].at){ const [job] = queue.splice(i,1); job.fn(); }
   if(!started && T >= AT.write + 15){ started = true; stepWish(); }   // đợi lời chúc viết xong
@@ -444,8 +478,8 @@ window.veThem = dt => {
 window.xoaThem = () => {
   round++; onNext = onWish = null; input.blur(); for(const el of [next, bar, surprise]) el.classList.remove('show');
   if(game) endGame();
-  endViolin(); holdMusic(false); glyphs = [];
+  endViolin(); snip = 0; $('violinFile').pause(); holdMusic(false); glyphs = [];
   queue = []; wish = words = null; wishStars = []; spin = vel = 0; started = false;
-  $('msg').classList.remove('an'); $('finale').classList.remove('show');
+  $('msg').classList.remove('an'); $('finale').classList.remove('show'); $('save').classList.remove('show');
 };
 })();
