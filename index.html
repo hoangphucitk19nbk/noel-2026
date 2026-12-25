@@ -6,39 +6,82 @@
 <meta name="theme-color" content="#030709">
 <title>Có quà Giáng sinh cho bạn 🎁</title>
 <meta property="og:title" content="Có một món quà Giáng sinh cho bạn 🎁">
-<meta property="og:description" content="Chạm để mở nhé!">
+<meta property="og:description" content="Chạm 3 lần để mở nhé!">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;background:#030709}
-  body{font-family:'Playfair Display',Georgia,serif;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;
-         background:radial-gradient(ellipse at 50% 70%,#0f2a22 0,#07141a 45%,#030709 100%);transition:opacity 1s}
+  body{font-family:'Dancing Script',cursive;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 60%,#12342a 0,#07141a 45%,#030709 100%);transition:opacity 1s}
+  #stage.gone{display:none}
   #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  header{position:relative;text-align:center;padding:0 16px;transition:opacity .5s}
-  h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(34px,min(10vw,11vh),76px);color:#fff6dc;text-shadow:0 0 10px rgba(255,214,120,.85),0 0 34px rgba(255,180,70,.45)}
-  header p{font-size:clamp(14px,min(4vw,3.6vh),20px);color:#dbe9dc;margin-top:6px}
-  #boxes{position:relative;display:flex;gap:clamp(4px,3vw,48px);align-items:flex-end;justify-content:center}
-  .box{--s:min(27vw,34vh,190px);position:relative;width:calc(var(--s)*1.15);height:calc(var(--s)*1.34);border:0;background:none;cursor:pointer;
-       transition:transform .8s cubic-bezier(.3,1.4,.5,1),opacity .5s;animation:float 2.8s ease-in-out infinite}
-  .box:nth-child(2){animation-delay:-.9s}
-  .box:nth-child(3){animation-delay:-1.8s}
-  .box canvas{position:absolute;inset:0;width:100%;height:100%}
-  .box:hover .lid,.box:focus-visible .lid{animation:peek .6s ease-in-out infinite}
-  .box:focus-visible{outline:2px dashed #ffd98a;border-radius:12px}
-  @keyframes float{50%{translate:0 -10px}}
-  @keyframes peek{30%{transform:translateY(-5%) rotate(-3deg)}70%{transform:translateY(-3%) rotate(3deg)}}
+  .text{position:absolute;left:0;right:0;text-align:center;padding:0 16px;transition:opacity .5s;pointer-events:none}
+  header{top:11%}
+  h1{font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(40px,min(12vw,10vh),86px);color:#fff6dc;text-shadow:0 0 10px rgba(255,214,120,.75),0 0 34px rgba(255,180,70,.4)}
+  footer{top:76%}
+  #hint{font-size:clamp(18px,min(5.4vw,3.4vh),26px);color:#dbe9dc}
+  #dots{display:flex;gap:12px;justify-content:center;margin-top:12px}
+  #dots i{width:10px;height:10px;border-radius:50%;border:1px solid #ffd98a;transition:.3s}
+  #dots i.on{background:#ffd98a;box-shadow:0 0 12px #ffd98a}
+  .opening .text{opacity:0}
 
-  .picked .box:not(.chosen){opacity:0;transform:scale(.6);pointer-events:none}
-  .picked header{opacity:0}
-  .box.chosen{animation:none;z-index:2;cursor:default}
-  .chosen.shake canvas{animation:shake .12s linear infinite}
-  .chosen.shake .lid{animation:shake .1s linear infinite reverse}
-  @keyframes shake{25%{transform:translate(-4px,1px) rotate(-2deg)}75%{transform:translate(4px,-1px) rotate(2deg)}}
+  /* ===== Hộp quà 3D ===== */
+  #gift{--s:min(46vw,27vh,230px);position:absolute;left:50%;top:52%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);
+        border:0;background:none;cursor:pointer;perspective:calc(var(--s)*4.5);transition:opacity .8s,transform .8s}
+  #gift:focus-visible{outline:2px dashed #ffd98a;outline-offset:30px;border-radius:12px}
+  #gift div,#gift span{position:absolute;display:block;transform-style:preserve-3d}
+  #float{inset:0;animation:float 3.2s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-8px)}}
+  #tilt{inset:0;transform:rotateX(-20deg)}
+  #rotor{inset:0;transform:rotateY(-34deg)}
+  .side{left:0;top:20%;width:100%;height:76%;border-radius:3px;
+    background:
+      linear-gradient(90deg,transparent 41%,#8a5a12 41.6%,#f6cd68 45%,#fff3c4 50%,#f0c257 55%,#8a5a12 58.4%,transparent 59%),
+      linear-gradient(180deg,rgba(0,0,0,.45),transparent 26%,transparent 78%,rgba(0,0,0,.25)),
+      radial-gradient(circle,rgba(255,225,150,.55) 0 1.6px,transparent 2.4px) 0 0/22px 22px,
+      linear-gradient(135deg,#d4264a,#a50f31 55%,#7c0822);
+    box-shadow:inset 0 0 0 1px rgba(255,220,160,.25)}
+  .s1{transform:translateZ(calc(var(--s)/2))}
+  .s2{transform:rotateY(90deg) translateZ(calc(var(--s)/2));filter:brightness(.72)}
+  .s3{transform:rotateY(180deg) translateZ(calc(var(--s)/2));filter:brightness(.6)}
+  .s4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));filter:brightness(.88)}
+  .floor,.inside,.top{left:0;width:100%;height:var(--s)}
+  .floor{top:calc(96% - var(--s)/2);transform:rotateX(90deg);background:#4a0614}
+  .inside{top:calc(94% - var(--s)/2);transform:rotateX(90deg);background:radial-gradient(circle,#fff8d8,#ffc247 38%,#7a3a10 72%)}
+  #shadow{left:-12%;width:124%;height:calc(var(--s)*1.24);top:calc(101% - var(--s)*.62);transform:rotateX(90deg);background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
+
+  #lid{inset:0}
+  .rim{left:-4%;top:14%;width:108%;height:17%;border-radius:4px;
+    background:
+      linear-gradient(90deg,transparent 41.3%,#8a5a12 42%,#f6cd68 45.4%,#fff3c4 50%,#f0c257 54.6%,#8a5a12 58%,transparent 58.7%),
+      linear-gradient(180deg,#f0466a,#b81438 60%,#8d0a27);
+    box-shadow:0 3px 0 rgba(255,214,120,.55) inset,0 -2px 0 rgba(255,214,120,.5) inset}
+  .r1{transform:translateZ(calc(var(--s)*.54))}
+  .r2{transform:rotateY(90deg) translateZ(calc(var(--s)*.54));filter:brightness(.74)}
+  .r3{transform:rotateY(180deg) translateZ(calc(var(--s)*.54));filter:brightness(.62)}
+  .r4{transform:rotateY(-90deg) translateZ(calc(var(--s)*.54));filter:brightness(.9)}
+  .top{left:-4%;width:108%;height:calc(var(--s)*1.08);top:calc(14% - var(--s)*.54);transform:rotateX(90deg);border-radius:4px;
+    background:
+      linear-gradient(90deg,transparent 41.3%,#a9721c 42%,#fbdb7e 46%,#fff3c4 50%,#f0c257 55%,#a9721c 58%,transparent 58.7%),
+      linear-gradient(0deg,transparent 41.3%,#a9721c 42%,#fbdb7e 46%,#fff3c4 50%,#f0c257 55%,#a9721c 58%,transparent 58.7%),
+      linear-gradient(135deg,#f2527a,#c0183d 55%,#93102c)}
+  /* nơ: hai mặt cắt chéo nhau cho có khối */
+  .bow{left:0;top:calc(14% - var(--s)*.36);width:100%;height:calc(var(--s)*.36)}
+  .b1{transform:rotateY(20deg)}
+  .b2{transform:rotateY(110deg)}
+  .b2{filter:brightness(.82)}
+  .bow span{bottom:0;width:36%;height:74%;border:calc(var(--s)*.07) solid #f3c55c;border-radius:60% 60% 8% 60%;
+    border-top-color:#ffe9a8;border-bottom-color:#c8902c;box-shadow:inset 0 0 8px rgba(110,66,0,.55),0 2px 6px rgba(0,0,0,.3)}
+  .bow span:first-child{right:50%;transform-origin:100% 100%;transform:rotate(14deg)}
+  .bow span:last-of-type{left:50%;border-radius:60% 60% 60% 8%;transform-origin:0 100%;transform:rotate(-14deg)}
+  .knot{left:43%;bottom:-3%;width:14%;height:30%;border-radius:45%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e8b447 55%,#a9721c)}
+  #gift .b2 .knot{display:none}
+
+  #glow{position:absolute;left:50%;top:52%;width:150vmin;height:150vmin;margin:-75vmin;border-radius:50%;pointer-events:none;opacity:0;
+        background:radial-gradient(closest-side,rgba(255,248,216,.95),rgba(255,200,80,.45) 22%,transparent 68%)}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden;opacity:0;transition:opacity 1s}
   iframe.on{visibility:visible;opacity:1;z-index:3}
-  #stage.gone{display:none}
 </style>
 </head>
 <body>
@@ -47,14 +90,28 @@
 
 <main id="stage">
   <canvas id="snow" aria-hidden="true"></canvas>
-  <header>
-    <h1 id="title">Bạn có một món quà</h1>
-    <p>Hãy chọn một hộp nhé ✨</p>
-  </header>
-  <div id="boxes"></div>
+  <header class="text"><h1 id="title">Bạn có một món quà</h1></header>
+
+  <div id="glow"></div>
+  <button id="gift" aria-label="Mở hộp quà">
+    <div id="float"><div id="tilt">
+      <div id="shadow"></div>
+      <div id="rotor">
+        <div class="floor"></div><div class="inside"></div>
+        <div class="side s1"></div><div class="side s2"></div><div class="side s3"></div><div class="side s4"></div>
+        <div id="lid">
+          <div class="rim r1"></div><div class="rim r2"></div><div class="rim r3"></div><div class="rim r4"></div>
+          <div class="top"></div>
+          <div class="bow b1"><span></span><span></span><div class="knot"></div></div>
+          <div class="bow b2"><span></span><span></span><div class="knot"></div></div>
+        </div>
+      </div>
+    </div></div>
+  </button>
+
+  <footer class="text"><p id="hint" aria-live="polite">Chạm 3 lần để mở quà</p><div id="dots"><i></i><i></i><i></i></div></footer>
 </main>
 
-<script src="qua.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const hash = location.hash || '';
@@ -66,57 +123,81 @@ const target = 'cay.html' + location.search + hash;
 const tree = $('tree');
 tree.src = 'cay.html?cho=1' + hash + (hash ? '' : params.toString() ? '#' + params : '');
 
-/* Ba hộp quà */
-const colors = [{box:'#17704f',ribbon:'#f6e7bd'},{box:'#b3203f',ribbon:'#ffd36b'},{box:'#c58a1e',ribbon:'#b3203f'}];
-const boxes = colors.map((mau,i) => {
-  const b = document.createElement('button');
-  b.className = 'box'; b.setAttribute('aria-label', `Mở hộp quà số ${i+1}`);
-  const img = taoHopQua(210, mau);
-  img.body.className = 'body'; img.lid.className = 'lid';
-  b.append(img.body, img.lid);
-  b.onclick = () => open(b);
-  $('boxes').appendChild(b);
-  return b;
-});
-
 const wait = ms => new Promise(r => setTimeout(r, ms));
-let picked = false;
-async function open(box){
-  if(picked) return; picked = true;
-  // gọi ngay trong cú chạm thì điện thoại mới cho phát nhạc
-  let ready = false;
-  try{ if(tree.contentWindow.moNhac){ tree.contentWindow.chonMau(colors[boxes.indexOf(box)]); tree.contentWindow.chonHop(boxes.indexOf(box)); tree.contentWindow.moNhac(); ready = true; } }catch(e){}
+const rotor = $('rotor'), lid = $('lid'), BASE = -34;
+let taps = 0, busy = false, ready = false;
 
-  // đưa hộp đã chọn ra đúng chỗ hộp quà mở đầu của trang cây rồi hoà vào nhau
-  const S = Math.min(innerWidth, innerHeight)*.14, r = box.getBoundingClientRect();
-  const w = box.offsetWidth, h = box.offsetHeight, k = S*1.5/w;
-  const dx = innerWidth/2 - (r.left + r.width/2), dy = innerHeight*.52 - h*.1*k - (r.top + r.height/2);
-  $('stage').classList.add('picked');
-  box.classList.add('chosen');
-  box.style.transform = `translate(${dx}px,${dy}px) scale(${k})`;
-  await wait(900);
-  if(!ready){ location.href = 'cay.html?hop=' + boxes.indexOf(box) + hash; return; }   // mở trực tiếp từ file: chuyển trang thường
+/* Mỗi cú chạm: hộp xoay như sắp bung ra. Cú thứ ba mới mở thật. */
+function spin(turns, ms, lift){
+  const s = $('gift').offsetWidth;
+  const anim = rotor.animate([
+    { transform:`translateY(0) rotateY(${BASE}deg) scale(1)` },
+    { transform:`translateY(${-s*lift}px) rotateY(${BASE + turns*180}deg) scale(1.1)`, offset:.5 },
+    { transform:`translateY(0) rotateY(${BASE + turns*360}deg) scale(1)` }
+  ], { duration:ms, easing:'cubic-bezier(.45,.05,.3,1)' });
+  return anim.finished;
+}
+async function tap(){
+  if(busy || taps >= 3) return;
+  busy = true; taps++;
+  // gọi ngay trong cú chạm thì điện thoại mới cho phát nhạc
+  try{ if(tree.contentWindow.moNhac){ tree.contentWindow.moNhac(); ready = true; } }catch(e){}
+  [...$('dots').children].forEach((d,i) => d.classList.toggle('on', i < taps));
+  const s = $('gift').offsetWidth;
+
+  if(taps < 3){
+    $('hint').textContent = taps === 1 ? 'Ồ, có gì đó bên trong… còn 2 lần' : 'Sắp mở rồi… thêm 1 lần nữa!';
+    lid.animate([{transform:'none'},{transform:`translateY(${-s*.09*taps}px) rotateZ(${taps*3}deg)`, offset:.55},{transform:`translateY(${-s*.02}px) rotateZ(-3deg)`, offset:.8},{transform:'none'}], {duration:700 + taps*200});
+    $('glow').animate([{opacity:0, transform:'scale(.2)'},{opacity:.3*taps, transform:'scale(.45)', offset:.55},{opacity:0, transform:'scale(.3)'}], {duration:700 + taps*200});
+    await spin(taps, 700 + taps*200, .12*taps);
+    busy = false;
+    return;
+  }
+
+  await spin(3, 1300, .3);
+  $('stage').classList.add('opening');
+  lid.animate([{transform:'none', opacity:1},{transform:`translate3d(${s*.7}px,${-s*1.5}px,0) rotateZ(52deg) rotateX(-40deg)`, opacity:0}], {duration:1100, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards'});
+  $('glow').animate([{opacity:0, transform:'scale(.1)'},{opacity:1, transform:'scale(1)'}], {duration:900, easing:'ease-out', fill:'forwards'});
+  burst();
+  await wait(1100);
+  if(!ready){ location.href = target; return; }   // mở trực tiếp từ file: chuyển trang thường
+  $('gift').style.opacity = 0; $('gift').style.transform = 'scale(.5)';
+  $('glow').animate([{opacity:1},{opacity:0}], {duration:900, fill:'forwards'});
   tree.contentWindow.batDau(); tree.classList.add('on'); tree.focus();
   await wait(1100); $('stage').classList.add('gone');
 }
+$('gift').onclick = tap;
 
-/* Tuyết rơi và pháo sáng */
+/* Tuyết rơi và pháo giấy */
 const cv = $('snow'), ctx = cv.getContext('2d');
-let W, H, flakes, last = performance.now();
+let W, H, flakes, bits = [], last = performance.now();
 function size(){
   const q = Math.min(devicePixelRatio||1, 2); W = innerWidth; H = innerHeight;
   cv.width = W*q; cv.height = H*q; ctx.setTransform(q,0,0,q,0,0);
-  flakes = Array.from({length: Math.min(220, W*H/5000|0)}, () => ({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2+.6, v:18+Math.random()*40, p:Math.random()*7}));
+  flakes = Array.from({length: Math.min(240, W*H/4500|0)}, () => ({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.2+.4, v:18+Math.random()*40, p:Math.random()*7}));
+}
+function burst(){
+  for(let i=0;i<150;i++){
+    const a = -Math.PI/2 + (Math.random()-.5)*2.6, v = 120 + Math.random()*460;
+    bits.push({x:W/2, y:H*.49, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:.7+Math.random()*1.1, r:1+Math.random()*2.6, c:['#ffd36b','#fff6dc','#ff5a6e','#5fe09a'][i%4]});
+  }
 }
 function frame(now){
   if($('stage').classList.contains('gone')) return;
   const dt = Math.min(.05, (now-last)/1000); last = now;
   ctx.clearRect(0,0,W,H);
-  ctx.fillStyle = '#eef6ff'; ctx.globalAlpha = .55;
+  ctx.fillStyle = '#eef6ff'; ctx.globalAlpha = .7;
   for(const f of flakes){
     f.y += f.v*dt; f.x += Math.sin(now/900+f.p)*12*dt;
     if(f.y > H+4){ f.y = -4; f.x = Math.random()*W; }
     ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,7); ctx.fill();
+  }
+  for(let i=bits.length;i--;){
+    const b = bits[i];
+    b.life -= dt; if(b.life<=0){ bits.splice(i,1); continue; }
+    b.vx *= .98; b.vy = b.vy*.98 + 260*dt; b.x += b.vx*dt; b.y += b.vy*dt;
+    ctx.globalAlpha = Math.min(1,b.life); ctx.fillStyle = b.c;
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill();
   }
   requestAnimationFrame(frame);
 }

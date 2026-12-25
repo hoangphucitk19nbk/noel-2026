@@ -4,12 +4,8 @@ const css = document.createElement('style');
 css.textContent = `
   #menu{margin:auto auto 0;width:min(100vw,520px);max-width:100vw;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
   .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
-  .grid button{min-height:52px;text-align:left;font-size:14px}
+  .grid button{min-height:52px;text-align:left;font-size:17px}
   #menu p{font-size:12px;color:#cfe3d4;text-align:center;margin:6px 0 10px}
-  .bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));width:max-content;max-width:96vw;
-       display:none;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;border-radius:18px;background:rgba(8,26,18,.92);border:1px solid rgba(255,217,138,.45)}
-  .bar.show{display:flex}
-  .bar button{min-width:42px;padding:6px 10px}
   #hud{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:none;white-space:nowrap;padding:8px 18px;border-radius:99px;background:rgba(8,26,18,.92);border:1px solid #ffd98a;font-size:15px}
   #toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:max-content;max-width:88vw;padding:10px 18px;border-radius:22px;
          background:rgba(10,34,24,.94);border:1px solid rgba(255,217,138,.55);font-size:14px;text-align:center;opacity:0;transition:.4s;pointer-events:none}
@@ -20,9 +16,6 @@ css.textContent = `
   #card{text-align:center}
   #card .big{font-size:54px;line-height:1.3}
   #card .txt{font-size:16px;line-height:1.6;margin:8px 0}
-  #globe{position:fixed;inset:0;display:none;background:rgba(2,6,14,.94);touch-action:none}
-  #globe canvas{position:absolute;inset:0;width:100%;height:100%}
-  #globe .row{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));justify-content:center}
   #msg,#msg.show{transition:opacity .8s}
   #msg.an{opacity:0}
   #top{touch-action:none;cursor:grab}
@@ -33,14 +26,10 @@ document.body.insertAdjacentHTML('beforeend', `
   <div id="hud"></div>
   <div id="toast" role="status"></div>
   <button id="giftBtn">🎁 Quà của bạn</button>
-  <div class="bar" id="decoBar"></div>
-  <div class="bar" id="snowBar"></div>
-  <div id="globe"><canvas></canvas><div class="row"><button id="shake">Lắc quả cầu</button><button id="globeClose">Đóng</button></div></div>
   <dialog id="menu"><h2>Khám phá</h2><div class="grid">
-    <button data-do="deco">🎄 Tự trang trí cây</button><button data-do="wish">🌠 Gửi điều ước</button>
+    <button data-do="wish">🌠 Gửi điều ước</button>
     <button data-do="name">✨ Tên bạn bằng sao</button><button data-do="game">❄️ Bắt bông tuyết</button>
-    <button data-do="snowman">⛄ Dựng người tuyết</button><button data-do="globe">🔮 Quả cầu tuyết</button>
-    <button data-do="save">📸 Lưu thiệp thành ảnh</button><button data-do="box">🎁 Chọn hộp quà khác</button>
+    <button data-do="save">📸 Lưu thiệp thành ảnh</button><button data-do="box">🎁 Mở quà lại từ đầu</button>
   </div><p>Mẹo: vuốt ngang trên màn hình để xoay cây 🌀</p><div class="row"><button data-do="close">Đóng</button></div></dialog>
   <dialog id="wishBox"><h2>Điều ước Giáng sinh</h2><label>Viết điều bạn mong<input id="wishIn" maxlength="40" placeholder="Ví dụ: Năm mới thật vui"></label>
     <p style="font-size:12px;color:#cfe3d4">Điều ước không được gửi đi đâu, chỉ bay lên trời thôi.</p>
@@ -52,7 +41,7 @@ document.body.insertAdjacentHTML('beforeend', `
 const nav = document.querySelector('nav');
 const more = document.createElement('button'); more.textContent = '✨ Khám phá'; more.className = 'on';
 nav.insertBefore(more, $('link'));
-more.onclick = () => { closeBars(); $('menu').showModal(); };
+more.onclick = () => $('menu').showModal();
 
 let tt;
 function toast(text, ms=3200){ $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('show'), ms); }
@@ -60,42 +49,6 @@ function toast(text, ms=3200){ $('toast').textContent = text; $('toast').classLi
 /* ---------- 9. Vuốt để xoay cây ---------- */
 let spin = 0, vel = 0, drag = null, hinted = false;
 const rot = () => T*.22 + spin;
-
-/* ---------- 5. Tự trang trí ---------- */
-const ITEMS = ['🔴','🟡','🔵','🎀','🔔','🍬','⭐','🕯️'];
-let decorating = false, item = ITEMS[0], decor = [];
-$('decoBar').innerHTML = ITEMS.map((e,i) => `<button data-i="${i}" class="${i?'':'on'}">${e}</button>`).join('') + '<button data-undo>↶</button><button data-done>Xong</button>';
-$('decoBar').onclick = e => {
-  const b = e.target.closest('button'); if(!b) return;
-  if(b.dataset.done !== undefined) return closeBars();
-  if(b.dataset.undo !== undefined) return void decor.pop();
-  item = ITEMS[b.dataset.i];
-  $('decoBar').querySelectorAll('[data-i]').forEach(x => x.classList.toggle('on', x === b));
-};
-function hang(x,y){
-  const h = tree.h, low = tree.base - h*.045;
-  let t = (low - y)/(h*.93), a = 0;
-  for(let i=0;i<3;i++){
-    const maxR = Math.max(6, (1-clamp(t))*tree.r*1.05), k = (x - tree.cx)/maxR;
-    a = Math.acos(Math.max(-1, Math.min(1, k)));                 // mặt trước của cây
-    t = (low + Math.sin(a)*maxR*.17 - y)/(h*.93);
-  }
-  const maxR = (1-clamp(t))*tree.r*1.05;
-  if(t < -.04 || t > .98 || Math.abs(x - tree.cx) > maxR + 18) return toast('Chạm vào tán cây để treo nhé 🎄', 1800);
-  decor.push({ t: clamp(t), a: a - rot(), e: item });
-  burst(x, y, 10, 70);
-}
-function drawDecor(){
-  if(T < 10.5) return;
-  const h = tree.h, size = Math.max(20, h*.055);
-  ctx.globalCompositeOperation = 'source-over'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for(const d of decor){
-    const a = d.a + rot(), r = (1-d.t)*tree.r*1.05, z = Math.sin(a);
-    const x = tree.cx + Math.cos(a)*r, y = tree.base - h*.045 - d.t*h*.93 + z*r*.17;
-    ctx.globalAlpha = z > 0 ? 1 : .3;
-    ctx.font = `${size*(.85 + .15*z)}px serif`; ctx.fillText(d.e, x, y);
-  }
-}
 
 /* ---------- 6 và 21. Chữ ghép bằng hạt sáng ---------- */
 function textPoints(text, cx, cy, maxW, size, font){
@@ -112,12 +65,12 @@ function textPoints(text, cx, cy, maxW, size, font){
 let words = null, wishStars = [];
 function showName(){
   const name = toName || 'Bạn';
-  const pts = textPoints(name, W/2, H*(land?.3:.19), W*.86, Math.min(150, W*.2, H*.16), "'Great Vibes', cursive");
+  const pts = textPoints(name, W/2, H*(land?.3:.19), W*.86, Math.min(150, W*.2, H*.16), "'Pinyon Script', cursive");
   $('msg').classList.add('an');
   words = { kind:'name', t:0, list: pts.map(([x,y]) => ({ x, y, sx:rnd(W), sy:rnd(-H*.1, H*.6), d:rnd(.8) })) };
 }
 function sendWish(text){
-  const pts = textPoints(text, W/2, H*.42, W*.88, Math.min(64, H*.08), "'Great Vibes', cursive");
+  const pts = textPoints(text, W/2, H*.42, W*.88, Math.min(64, H*.08), "'Pinyon Script', cursive");
   const star = { x: rnd(W*.4, W*.06), y: rnd(H*.3, H*.08) };
   $('msg').classList.add('an');
   words = { kind:'wish', t:0, star, list: pts.map(([x,y]) => ({ x, y, d:rnd(1.1) })) };
@@ -185,104 +138,6 @@ function drawGame(dt){
   }
 }
 
-/* ---------- 19. Người tuyết ---------- */
-const SNOW = { hat:['Mũ Noel','Mũ phớt','Mũ len','Không mũ'], scarf:['#d8283f','#1f9d63','#2f6fe0','#e8a21c'], nose:['🥕','❤️','⚫'] };
-let man = null;
-function snowBar(){
-  $('snowBar').innerHTML = `<button data-k="hat">🎩 ${SNOW.hat[man.hat]}</button><button data-k="scarf">🧣 Đổi màu khăn</button><button data-k="nose">Mũi ${SNOW.nose[man.nose]}</button><button data-k="del">Bỏ</button><button data-k="ok">Xong</button>`;
-}
-$('snowBar').onclick = e => {
-  const k = e.target.closest('button')?.dataset.k; if(!k) return;
-  if(k === 'ok') return closeBars();
-  if(k === 'del'){ man = null; return closeBars(); }
-  man[k] = (man[k]+1) % SNOW[k].length; snowBar();
-};
-function drawSnowman(){
-  if(!man || T < 10.5) return;
-  const s = Math.max(62, Math.min(130, tree.h*.17));
-  const x = Math.min(W - s*.55, tree.cx + tree.r*.98), y = Math.min(tree.base + s*.08, H - (W < 520 ? 112 : 24));
-  ctx.save(); ctx.translate(x,y); ctx.scale(s/100, s/100); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.lineCap = 'round';
-  const ball = (cy,r) => { const g = ctx.createRadialGradient(-r*.35, cy-r*.4, r*.1, 0, cy, r); g.addColorStop(0,'#fff'); g.addColorStop(1,'#a9c3e0'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,cy,r,0,TAU); ctx.fill(); };
-  const line = (pts,c,w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); };
-  const disc = (cx,cy,r,c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.fill(); };
-  const poly = (pts,c) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.fill(); };
-  ball(-30,30);
-  const wave = Math.sin(T*3)*5;
-  line([[-20,-64],[-48,-82+wave]], '#8a5a32', 4); line([[20,-64],[48,-74]], '#8a5a32', 4); line([[-40,-77+wave*.6],[-44,-90+wave]], '#8a5a32', 3);
-  ball(-66,22); ball(-97,17);
-  disc(-6,-101,2.4,'#1c2430'); disc(6,-101,2.4,'#1c2430');
-  if(man.nose === 0) poly([[0,-97],[19,-94],[0,-91]], '#ff8a1f');
-  else if(man.nose === 1){ disc(-2.5,-96,3.4,'#e8324f'); disc(2.5,-96,3.4,'#e8324f'); poly([[-5.8,-95],[5.8,-95],[0,-88]], '#e8324f'); }
-  else disc(0,-95,4,'#1c2430');
-  for(let i=-2;i<=2;i++) disc(i*3.6, -87 - i*i*.8, 1.3, '#1c2430');
-  [-72,-62,-44].forEach(cy => disc(0,cy,2.8,'#1c2430'));
-  const c = SNOW.scarf[man.scarf];
-  line([[-14,-82],[0,-78],[14,-82]], c, 9); line([[9,-80],[15,-56]], c, 8);
-  if(man.hat === 0){ poly([[-17,-108],[17,-108],[4,-128],[-22,-124]], '#d8283f'); line([[-17,-109],[17,-109]], '#fff', 7); disc(-23,-123,5,'#fff'); }
-  if(man.hat === 1){ poly([[-13,-110],[13,-110],[13,-136],[-13,-136]], '#20242c'); line([[-22,-110],[22,-110]], '#20242c', 5); line([[-11,-115],[11,-115]], c, 5); }
-  if(man.hat === 2){ poly([[-16,-108],[-12,-122],[0,-128],[12,-122],[16,-108]], '#2f6fe0'); line([[-16,-109],[16,-109]], '#cfe0ff', 6); disc(0,-130,6,'#fff'); }
-  ctx.restore();
-}
-
-/* ---------- 20. Quả cầu tuyết ---------- */
-const gc = $('globe').querySelector('canvas'), gx = gc.getContext('2d');
-let globe = null;
-function openGlobe(){
-  const q = Math.min(devicePixelRatio||1, 1.5);
-  $('globe').style.display = 'block';
-  gc.width = W*q; gc.height = H*q; gx.setTransform(q,0,0,q,0,0);
-  const R = Math.min(W*.42, H*.3);
-  globe = { R, x:W/2, y:H*.45, f: Array.from({length:260}, () => { const a = rnd(TAU), d = Math.sqrt(Math.random())*R*.9; return { x:Math.cos(a)*d, y:Math.sin(a)*d*.4 + R*.55, vx:0, vy:0, r:rnd(2.8,.9), s:rnd(40,16) }; }) };
-  setTimeout(() => shake(), 350);
-}
-function shake(px=0, py=0){ if(!globe) return; for(const f of globe.f){ f.vx += rnd(260,-260) + px*7; f.vy += rnd(60,-320) + py*5; } }
-function drawGlobe(dt){
-  if(!globe) return;
-  const {R,x,y} = globe;
-  gx.clearRect(0,0,W,H);
-  gx.save(); gx.translate(x,y);
-  // bệ gỗ
-  const wood = gx.createLinearGradient(-R*.8,0,R*.8,0); wood.addColorStop(0,'#3b1f14'); wood.addColorStop(.45,'#9a5a34'); wood.addColorStop(1,'#2d160e');
-  gx.fillStyle = wood; gx.beginPath(); gx.moveTo(-R*.66,R*.72); gx.lineTo(R*.66,R*.72); gx.lineTo(R*.84,R*1.24); gx.quadraticCurveTo(0,R*1.42,-R*.84,R*1.24); gx.fill();
-  gx.fillStyle = '#e7bd62'; gx.fillRect(-R*.73,R*.93,R*1.46,R*.07);
-  // trong quả cầu
-  gx.save(); gx.beginPath(); gx.arc(0,0,R,0,TAU); gx.clip();
-  const sky = gx.createRadialGradient(0,-R*.3,0,0,0,R*1.2); sky.addColorStop(0,'#27528c'); sky.addColorStop(1,'#08142e');
-  gx.fillStyle = sky; gx.fillRect(-R,-R,R*2,R*2);
-  gx.fillStyle = '#eef6ff'; gx.beginPath(); gx.ellipse(0,R*.95,R*1.2,R*.4,0,0,TAU); gx.fill();
-  gx.fillStyle = '#6b4226'; gx.fillRect(-R*.05,R*.45,R*.1,R*.2);
-  [[.5,.55,'#0f6b41'],[.4,.24,'#14804d'],[.3,-.05,'#1a955a']].forEach(([w,by,c]) => {
-    gx.fillStyle = c; gx.beginPath(); gx.moveTo(0,R*(by-.58)); gx.lineTo(R*w,R*by); gx.lineTo(-R*w,R*by); gx.fill();
-  });
-  gx.font = `${R*.13}px serif`; gx.textAlign = 'center'; gx.textBaseline = 'middle';
-  gx.fillText('⭐', 0, -R*.66); gx.fillText('⛄', -R*.55, R*.55); gx.fillText('🎁', R*.5, R*.6);
-  ['#ff4d63','#ffd34d','#ff4d63','#7fd4ff','#ffd34d','#ff4d63'].forEach((c,i) => { gx.fillStyle = c; gx.beginPath(); gx.arc(R*[-.17,.12,-.02,.24,-.3,.05][i], R*[-.18,.02,.18,.42,.44,-.32][i], R*.033, 0, TAU); gx.fill(); });
-  gx.fillStyle = '#fff';
-  for(const f of globe.f){
-    f.vx *= .97; f.vy = f.vy*.97 + f.s*dt*2.2; f.x += f.vx*dt; f.y += f.vy*dt;
-    const floor = R*.62 + (f.s-28)*R*.008;
-    if(f.y > floor && f.vy > 0){ f.y = floor; f.vy = 0; f.vx *= .8; }
-    const d = Math.hypot(f.x,f.y);
-    if(d > R*.96){ const nx = f.x/d, ny = f.y/d, v = f.vx*nx + f.vy*ny; f.x = nx*R*.96; f.y = ny*R*.96; if(v>0){ f.vx -= 1.6*v*nx; f.vy -= 1.6*v*ny; } }
-    gx.beginPath(); gx.arc(f.x,f.y,f.r,0,TAU); gx.fill();
-  }
-  gx.restore();
-  // lớp kính
-  const glass = gx.createRadialGradient(-R*.3,-R*.3,R*.2,0,0,R); glass.addColorStop(0,'rgba(255,255,255,0)'); glass.addColorStop(1,'rgba(190,225,255,.28)');
-  gx.fillStyle = glass; gx.beginPath(); gx.arc(0,0,R,0,TAU); gx.fill();
-  gx.strokeStyle = 'rgba(220,240,255,.6)'; gx.lineWidth = 2; gx.stroke();
-  gx.strokeStyle = 'rgba(255,255,255,.55)'; gx.lineWidth = R*.045; gx.lineCap = 'round'; gx.beginPath(); gx.arc(0,0,R*.86,Math.PI*1.08,Math.PI*1.36); gx.stroke();
-  gx.fillStyle = '#ffe9b8'; gx.font = `${R*.2}px 'Great Vibes', cursive`; gx.textAlign = 'center'; gx.fillText(toName || 'Merry Christmas', 0, R*1.14);
-  gx.restore();
-  gx.fillStyle = '#cfe3d4'; gx.font = "14px 'Playfair Display', serif"; gx.textAlign = 'center'; gx.fillText('Vuốt trên quả cầu để lắc ❄️', W/2, Math.max(30, y-R-24));
-}
-let gp = null;
-gc.addEventListener('pointerdown', e => { gp = [e.clientX, e.clientY]; shake(); });
-gc.addEventListener('pointermove', e => { if(!gp) return; const dx = e.clientX-gp[0], dy = e.clientY-gp[1]; if(Math.hypot(dx,dy) > 40){ shake(dx,dy); gp = [e.clientX,e.clientY]; } });
-addEventListener('pointerup', () => gp = null);
-$('shake').onclick = () => shake();
-$('globeClose').onclick = () => { $('globe').style.display = 'none'; globe = null; };
-
 /* ---------- 7. Mỗi hộp quà một bất ngờ ---------- */
 const GIFTS = [
   { title:'Quẻ may mắn 2027', icon:'🍀', ok:'Mình tin nè', text: () => ['Năm tới bạn sẽ gặp nhiều người thú vị, và có ít nhất một người khiến bạn cười thật nhiều.',
@@ -292,10 +147,7 @@ const GIFTS = [
   { title:'Pháo hoa cho bạn', icon:'🎆', ok:'Bắn pháo hoa', text: () => 'Hộp này chứa cả một bầu trời. Bấm nút bên dưới xem nhé!',
     after: () => { for(let i=0;i<12;i++) setTimeout(() => burst(rnd(W*.85,W*.15), rnd(H*.55,H*.08), 110, 300), i*280); meteorWave(); } }
 ];
-const hop = new URLSearchParams(location.search).get('hop');
-if(hop !== null) window.chonMau([{box:'#17704f',ribbon:'#f6e7bd'},{box:'#b3203f',ribbon:'#ffd36b'},{box:'#c58a1e',ribbon:'#b3203f'}][+hop] || mauHop);
-let box = [0,1,2].includes(+hop) && hop !== null ? +hop : 1, cardAfter = null, seen = false;
-window.chonHop = i => { box = i; seen = false; };
+let box = Math.random()*3|0, cardAfter = null, seen = false;
 function openCard(title, icon, text, ok, after){
   $('cardTitle').textContent = title; $('cardIcon').textContent = icon; $('cardText').textContent = text; $('cardOk').textContent = ok;
   cardAfter = after; $('card').showModal();
@@ -309,6 +161,7 @@ function saveCard(){
   const q = DPR, c = document.createElement('canvas'), g = c.getContext('2d');
   c.width = W*q; c.height = H*q;
   if(gl) gl.drawArrays(gl.POINTS, 0, COUNT);                    // chụp ngay sau khi vẽ lại
+  g.fillStyle = '#030709'; g.fillRect(0,0,c.width,c.height);
   g.drawImage(glc, 0, 0); g.drawImage(cv, 0, 0);
   g.scale(q,q); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowBlur = 12;
   document.querySelectorAll('h1 span, #to, #wish, #from').forEach(el => {
@@ -327,19 +180,15 @@ function saveCard(){
 }
 
 /* ---------- Menu ---------- */
-function closeBars(){ decorating = false; $('decoBar').classList.remove('show'); $('snowBar').classList.remove('show'); }
 const ready = () => T >= AT.write + 6;
 $('menu').onclick = e => {
   const act = e.target.closest('button')?.dataset.do; if(!act) return;
   $('menu').close();
   if(act === 'close') return;
   if(act === 'box'){ if(window.parent !== window) parent.location.reload(); else location.href = 'index.html' + location.hash; return; }
-  if(act === 'globe') return openGlobe();
   if(T < 11) return toast('Đợi cây thông vẽ xong đã nhé 🎄');
   if(act === 'save'){ if(!ready() || words || game) return toast('Đợi lời chúc viết xong rồi lưu nhé ✍️'); return saveCard(); }
   if(game) endGame();
-  if(act === 'deco'){ decorating = true; $('decoBar').classList.add('show'); toast('Chọn món rồi chạm lên cây để treo', 2600); }
-  if(act === 'snowman'){ man = man || {hat:0, scarf:0, nose:0}; snowBar(); $('snowBar').classList.add('show'); }
   if(!ready() && (act === 'name' || act === 'wish' || act === 'game')) return toast('Đợi lời chúc viết xong đã nhé ✍️');
   if(act === 'name') showName();
   if(act === 'wish'){ $('wishIn').value = ''; $('wishBox').showModal(); }
@@ -366,7 +215,7 @@ cv.addEventListener('pointermove', e => {
   drag.last = e.clientX;
 });
 cv.addEventListener('pointerup', e => {
-  if(drag && !drag.moved){ if(decorating) hang(e.clientX, e.clientY); else burst(e.clientX, e.clientY, 20, 130); }
+  if(drag && !drag.moved) burst(e.clientX, e.clientY, 20, 130);
   drag = null;
 });
 cv.addEventListener('pointercancel', () => drag = null);
@@ -375,9 +224,9 @@ cv.addEventListener('pointercancel', () => drag = null);
 window.veThem = dt => {
   if(!drag){ spin += vel*dt; vel *= Math.exp(-2.5*dt); }
   if(gl) gl.uniform1f(U.uSpin, spin);
-  drawSnowman(); drawDecor(); drawWords(dt); drawGame(dt); drawGlobe(dt);
-  $('giftBtn').style.display = ready() && !seen && !game && !decorating ? 'block' : 'none';
+  drawWords(dt); drawGame(dt);
+  $('giftBtn').style.display = ready() && !seen && !game ? 'block' : 'none';
   if(!hinted && T > AT.write + 9){ hinted = true; toast('Vuốt để xoay cây, bấm ✨ Khám phá để chơi thêm nhé', 4500); }
 };
-window.xoaThem = () => { closeBars(); if(game) endGame(); words = null; wishStars = []; spin = vel = 0; seen = hinted = false; $('msg').classList.remove('an'); };
+window.xoaThem = () => { if(game) endGame(); words = null; wishStars = []; spin = vel = 0; seen = hinted = false; $('msg').classList.remove('an'); };
 })();

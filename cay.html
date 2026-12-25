@@ -8,26 +8,26 @@
 <meta property="og:title" content="Có một món quà Giáng sinh cho bạn 🎄">
 <meta property="og:description" content="Chạm để mở nhé!">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;background:#030709}
-  body{font-family:'Playfair Display',Georgia,serif;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  body{font-family:'Dancing Script',cursive;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   #top{touch-action:manipulation}
 
   #msg{position:fixed;left:0;right:0;top:max(3vh,env(safe-area-inset-top));padding:0 18px;text-align:center;pointer-events:none}
   #msg>*{opacity:0}
   #msg.show>*{opacity:1}
-  h1{font-family:'Great Vibes',cursive;font-weight:400;line-height:1.15;font-size:clamp(32px,min(11.5vw,5.6vh),80px);color:#fff6dc;
+  h1{font-family:'Pinyon Script',cursive;font-weight:400;line-height:1.15;font-size:clamp(36px,min(12.5vw,6.4vh),90px);color:#fff6dc;
      text-shadow:0 0 10px rgba(255,214,120,.85),0 0 30px rgba(255,180,70,.45)}
   h1 span{display:inline-block;white-space:nowrap}
   #line{display:flex;align-items:center;justify-content:center;gap:10px;color:#ffd98a;font-size:12px;transition:opacity 1.5s 4s}
   #line::before,#line::after{content:'';width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,217,138,.6))}
   #line::after{transform:scaleX(-1)}
-  #to{font-size:clamp(15px,min(4.4vw,2.6vh),24px);color:#fff6e6;margin-top:4px;transition:opacity 1.5s 4.6s}
-  #wish{font-size:clamp(12px,min(3.3vw,1.65vh),17px);line-height:1.55;max-width:28em;margin:6px auto 0;color:#eef3ea}
-  #from{font-family:'Great Vibes',cursive;font-size:clamp(20px,3.6vmin,32px);color:#ffd98a;margin-top:2px}
+  #to{font-weight:500;letter-spacing:.02em;font-size:clamp(19px,min(5.6vw,3.2vh),30px);color:#fff6e6;margin-top:4px;transition:opacity 1.5s 4.6s}
+  #wish{font-size:clamp(14px,min(4vw,2vh),22px);line-height:1.6;max-width:28em;margin:6px auto 0;color:#eef3ea}
+  #from{font-family:'Pinyon Script',cursive;font-size:clamp(24px,4.2vmin,36px);color:#ffd98a;margin-top:2px}
   #from:empty{display:none}
   .ch{opacity:0}
   #pen{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;pointer-events:none;opacity:0;
@@ -35,13 +35,13 @@
 
   /* màn ngang: chữ nằm bên phải cây */
   body.land #msg{left:auto;right:1.5vw;width:29vw;top:44%;transform:translateY(-50%);padding:0}
-  body.land h1{font-size:clamp(30px,min(5.2vw,11vh),88px)}
+  body.land h1{font-size:clamp(34px,min(6vw,12.5vh),100px)}
   body.land h1 span{display:block}
-  body.land #to{font-size:clamp(14px,min(1.8vw,4.6vh),28px)}
-  body.land #wish{font-size:clamp(11px,min(1.15vw,3.2vh),18px)}
+  body.land #to{font-size:clamp(17px,min(2.2vw,5.4vh),34px)}
+  body.land #wish{font-size:clamp(14px,min(1.5vw,3.9vh),23px)}
 
   nav{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
-  button{font:500 13px 'Playfair Display',Georgia,serif;color:#fff;background:rgba(12,40,28,.65);border:1px solid rgba(255,225,160,.25);
+  button{font:500 13px 'Dancing Script',cursive;color:#fff;background:rgba(12,40,28,.65);border:1px solid rgba(255,225,160,.25);
     border-radius:99px;min-height:40px;padding:8px 14px;cursor:pointer;transition:border-color .25s,background .25s}
   button:hover,button:focus-visible{border-color:#ffd98a;background:rgba(24,72,48,.85)}
   button.on{border-color:#ffd98a;color:#ffe9b8}
@@ -49,9 +49,9 @@
 
   dialog{margin:auto;width:min(92vw,360px);border:1px solid rgba(255,217,138,.6);border-radius:18px;padding:20px;background:#0d2218;color:#fff;font-family:inherit}
   dialog::backdrop{background:rgba(5,2,8,.75)}
-  dialog h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:30px;color:#ffe9b8;margin-bottom:10px;text-align:center}
+  dialog h2{font-family:'Pinyon Script',cursive;font-weight:400;font-size:30px;color:#ffe9b8;margin-bottom:10px;text-align:center}
   label{display:block;font-size:13px;margin-bottom:10px}
-  input{display:block;width:100%;margin-top:4px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#07140e;color:#fff;font:500 16px 'Playfair Display',serif;user-select:text;-webkit-user-select:text}
+  input{display:block;width:100%;margin-top:4px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#07140e;color:#fff;font:500 16px 'Dancing Script',cursive;user-select:text;-webkit-user-select:text}
   .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
   #note{font-size:12px;color:#ffd98a;margin-top:8px;word-break:break-all}
 </style>
@@ -89,7 +89,6 @@
 <!-- MUỐN DÙNG NHẠC MP3 RIÊNG: dán link vào src, ví dụ src="nhac.mp3". Để trống thì dùng nhạc hộp tự phát. -->
 <audio id="bgm" src="" loop preload="auto"></audio>
 
-<script src="qua.js"></script>
 <script>
 /* ====== SỬA LỜI CHÚC Ở ĐÂY ====== */
 const CONFIG = {
@@ -119,7 +118,7 @@ const TURNS = 5.5;
    Hàng chục nghìn hạt bụi sáng, toàn bộ chuyển động tính trên GPU
    ================================================================= */
 const glc = $('gl');
-const gl = glc.getContext('webgl', {alpha:false, antialias:false, powerPreference:'high-performance'});
+const gl = glc.getContext('webgl', {alpha:true, premultipliedAlpha:true, antialias:false, powerPreference:'high-performance'});
 
 const VS = `
 precision highp float;
@@ -266,12 +265,12 @@ if(gl){
   });
   for(const n of ['uSpin','uT','uCx','uBase','uH','uR','uBox','uDisc','uDpr','uS','uRes']) U[n] = gl.getUniformLocation(prog, n);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-  gl.clearColor(.012,.028,.035,1);
+  gl.clearColor(0,0,0,0);
 }
 
 /* ---------- Lớp trên: hộp quà, ông già Noel, pháo sáng ---------- */
 const cv = $('top'), ctx = cv.getContext('2d');
-let W, H, DPR, land, tree, opening, sparks=[];
+let W, H, DPR, land, tree, sparks=[];
 let T = 0, last = 0, running = false, written = false, writing = [];
 
 function sprite(color){
@@ -295,7 +294,7 @@ function layout(){
   document.body.classList.toggle('land', land);
   for(const c of [glc, cv]){ c.width = W*DPR; c.height = H*DPR; }
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const h = land ? Math.min(H*.79, W*.58) : Math.min(H*(W/H>.7?.57:.52), W*1.45);
+  const h = land ? Math.min(H*.79, W*.58) : Math.min(H*(W/H>.7?.57:.505), W*1.45);
   tree = { h, r: Math.min(h*.4, W*(land?.21:.45)), base: H*(land?.915:.905), cx: W/2, box: H*.52 };
   if(gl){
     gl.viewport(0,0,glc.width,glc.height);
@@ -304,33 +303,6 @@ function layout(){
     gl.uniform1f(U.uBox, tree.box); gl.uniform1f(U.uDisc, Math.min(W*.46, h*.75)); gl.uniform1f(U.uDpr, DPR);
     gl.uniform1f(U.uS, Math.max(.75, Math.min(1.25, h/520)));
   }
-  buildGifts();
-}
-
-let mauHop = {box:'#b3203f', ribbon:'#ffd36b'};
-window.chonMau = m => { mauHop = m; };
-function buildGifts(){
-  const S = Math.min(W,H)*.14;
-  opening = { S, img: taoHopQua(S, mauHop) };
-}
-function putBox(img, S, x, y, lidUp=0, tilt=0, alpha=1){    // x: tâm ngang, y: đáy hộp
-  ctx.globalAlpha = alpha;
-  ctx.drawImage(img.body, x-S*.74, y-S*1.65, S*1.5, S*1.75);
-  ctx.save(); ctx.translate(x, y-S*.9-lidUp); ctx.rotate(tilt);
-  ctx.drawImage(img.lid, -S*.74, -S*.75, S*1.5, S*1.75);
-  ctx.restore();
-}
-
-function drawOpening(){
-  if(T > 3.6) return;
-  const {S,img} = opening, lift = smooth(AT.open, AT.open+.7, T), fade = 1 - smooth(2.7, 3.6, T);
-  const y = tree.box + S*.6 + (T < AT.open ? Math.sin(T*3)*4 : 0);
-  if(lift){
-    ctx.globalCompositeOperation = 'lighter';
-    dot(SP.pink, tree.cx+S*.1, y-S*.8, S*3.2*lift, .7*fade);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  putBox(img, S, tree.cx, y, lift*S*.55, lift*.28, fade);
 }
 
 function moonPos(){ return { x: W*(land?.9:.85), y: H*(land?.13:.36), r: Math.min(W,H)*.045 }; }
@@ -410,7 +382,6 @@ function frame(now){
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.clearRect(0,0,W,H);
   drawMoon();
-  drawOpening();
 
   drawMeteors(dt);
   window.veThem && window.veThem(dt);
@@ -430,7 +401,7 @@ function frame(now){
 function reset(){
   window.xoaThem && window.xoaThem();
   writing.forEach(a => a.cancel()); writing = [];
-  T = 0; written = false; sparks = []; meteors = []; nextWave = 9;
+  T = AT.spiral - .2; written = false; sparks = []; meteors = []; nextWave = 9;
   $('msg').classList.remove('show'); document.body.classList.remove('done');
 }
 
