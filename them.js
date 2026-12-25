@@ -10,20 +10,23 @@ css.textContent = `
   /* mũi tên đi tiếp, ô điều ước và thẻ quà đều nằm ở phía dưới */
   #next,#wishbar,#surprise{position:fixed;left:50%;transform:translate(-50%,16px);opacity:0;visibility:hidden;transition:opacity .9s ease,transform .9s ease,visibility 0s .9s}
   #next.show,#wishbar.show,#surprise.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:opacity .9s ease,transform .9s ease}
-  #next{bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;white-space:nowrap}
-  #next .dots{display:flex;gap:6px}
-  #next .dots i{width:6px;height:6px;border-radius:50%;border:1px solid #ffd98a}
-  #next .dots i.on{background:#ffd98a}
-  #next b{padding:1px 14px;border-radius:99px;background:rgba(20,8,24,.8);font:500 19px 'Dancing Script',cursive;color:#fff3da;text-shadow:0 0 10px rgba(255,200,120,.8),0 1px 4px #000}
-  #next button{pointer-events:auto;width:72px;height:72px;min-height:0;padding:0;border:0;background:none;border-radius:50%}
-  #next button:hover{background:none}
+  #next{left:auto;right:max(12px,env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom));transform:translateY(12px);display:flex;align-items:center;gap:10px;pointer-events:none;white-space:nowrap}
+  #next.show{transform:none}
+  #next .txt{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+  #next .dots{display:flex;gap:5px}
+  #next .dots i{width:5px;height:5px;border-radius:50%;border:1px solid rgba(255,236,200,.7)}
+  #next .dots i.on{background:rgba(255,236,200,.9)}
+  #next b{font:500 17px 'Dancing Script',cursive;color:rgba(255,246,230,.92);text-shadow:0 0 8px #000,0 0 14px rgba(255,200,140,.6)}
+  #next button{pointer-events:auto;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(255,236,205,.45);
+    background:rgba(255,255,255,.07);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 18px rgba(255,200,160,.22)}
+  #next button:hover{background:rgba(255,255,255,.14)}
   #next button:focus-visible{outline:2px dashed #ffd98a}
-  #next svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,190,110,.55));animation:nhun 2.2s ease-in-out infinite}
-  @keyframes nhun{50%{transform:translateY(-6px)}}
+  #next svg{display:block;width:100%;height:100%;animation:nhun 2.6s ease-in-out infinite}
+  @keyframes nhun{50%{transform:translateX(3px)}}
   #wishbar{bottom:calc(66px + env(safe-area-inset-bottom));width:min(92vw,400px);display:flex;gap:8px}
   #wishbar input{flex:1;min-width:0;margin:0;border-radius:99px;text-align:center;border-color:rgba(255,217,138,.7);background:rgba(28,10,30,.85)}
   #wishbar button{flex:none;background:#b4233c;border-color:#ffd98a;font-size:15px}
-  #surprise{bottom:calc(126px + env(safe-area-inset-bottom));width:min(92vw,380px);text-align:center;padding:12px 18px;border-radius:22px;background:rgba(28,10,30,.82);border:1px solid rgba(255,217,138,.55)}
+  #surprise{bottom:calc(136px + env(safe-area-inset-bottom));width:min(92vw,380px);text-align:center;padding:12px 18px;border-radius:22px;background:rgba(28,10,30,.82);border:1px solid rgba(255,217,138,.55)}
   #surprise h3{font:400 28px 'Pinyon Script',cursive;color:#ffe9b8}
   #surprise p{font-size:17px;line-height:1.5}
   #finale{position:fixed;left:0;right:0;top:0;display:none;text-align:center;padding:max(3vh,env(safe-area-inset-top)) 16px 40px;pointer-events:none;
@@ -34,6 +37,10 @@ css.textContent = `
   #f2{font-size:clamp(56px,min(18vw,12vh),150px);color:#ffe29a}
   #finale #f3{font-family:'Dancing Script',cursive;font-size:clamp(17px,min(4.6vw,2.6vh),26px);color:#eef3ea;margin-top:6px;text-shadow:0 1px 8px #000}
   #finale .row{justify-content:center;pointer-events:auto}
+  body.land #finale{left:auto;right:1.5vw;width:33vw;top:50%;transform:translateY(-50%);padding:0;background:none}
+  body.land #f1{font-size:clamp(30px,min(4.6vw,9vh),96px)}
+  body.land #f2{font-size:clamp(40px,min(6.4vw,13vh),130px)}
+  body.land #f3{font-size:clamp(15px,min(1.7vw,3vh),24px)}
   #msg,#msg.show{transition:opacity .8s}
   #msg.an{opacity:0}
   #top{touch-action:none;cursor:grab}
@@ -49,13 +56,11 @@ document.body.insertAdjacentHTML('beforeend', `
   </div>
   <form id="wishbar" autocomplete="off"><input maxlength="36" placeholder="Type your wish..." aria-label="Your wish" enterkeyhint="send"><button>Send ✨</button></form>
   <div id="surprise" role="status"><h3></h3><p></p></div>
-  <div id="next"><div class="dots"></div><b></b><button type="button">
-    <svg viewBox="0 0 72 72" aria-hidden="true">
-      <circle cx="36" cy="40" r="26" fill="#b4233c" stroke="#ffd98a" stroke-width="2.5"/>
-      <circle cx="36" cy="40" r="20.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 5"/>
-      <path d="M26 41H45M38 33L46 41L38 49" fill="none" stroke="#fff6dc" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path fill="#2f8a57" d="M36 15C30 4 20 6 15 8C20 10 20 14 17 18C24 20 31 19 36 15ZM36 15C42 4 52 6 57 8C52 10 52 14 55 18C48 20 41 19 36 15Z"/>
-      <g fill="#ef3f58" stroke="#ffd0d6" stroke-width=".8"><circle cx="32" cy="15" r="4"/><circle cx="40" cy="15" r="4"/><circle cx="36" cy="10" r="4"/></g>
+  <div id="next"><div class="txt"><div class="dots"></div><b></b></div><button type="button">
+    <svg viewBox="0 0 54 54" aria-hidden="true">
+      <path d="M17 27H36M29 19L37 27L29 35" fill="none" stroke="#fff6e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>
+      <path fill="#7fc79a" opacity=".75" d="M27 9C23 4 17 5 14 6C17 7 17 9 15 11C19 12 24 12 27 9ZM27 9C31 4 37 5 40 6C37 7 37 9 39 11C35 12 30 12 27 9Z"/>
+      <circle cx="27" cy="9" r="2.6" fill="#ff8c9e"/>
     </svg></button></div>
 `);
 $('f2').textContent = toName || 'You';
@@ -92,14 +97,13 @@ bar.onsubmit = e => {
 let spin = 0, vel = 0, drag = null;
 
 /* ---------- Ảnh chữ thành các điểm sáng ---------- */
-function textPoints(text, cx, cy, maxW, size, step){
-  const font = "'Pinyon Script', cursive";
+function textPoints(text, cx, cy, maxW, size, step, font="'Pinyon Script', cursive", weight=''){
   const c = document.createElement('canvas'), g = c.getContext('2d');
-  g.font = `${size}px ${font}`;
+  g.font = `${weight} ${size}px ${font}`;
   size = Math.min(size, size*maxW/g.measureText(text).width);
   const w = Math.ceil(g.measureText(text).width + size), hh = Math.ceil(size*1.8);
   c.width = w; c.height = hh;
-  g.font = `${size}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(text, w/2, hh/2);
+  g.font = `${weight} ${size}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(text, w/2, hh/2);
   const data = g.getImageData(0,0,w,hh).data, pts = [];
   step = step || Math.max(2, Math.round(size/26));
   for(let y=0;y<hh;y+=step) for(let x=0;x<w;x+=step) if(data[(y*w+x)*4+3] > 130) pts.push([cx - w/2 + x, cy - hh/2 + y]);
@@ -107,10 +111,16 @@ function textPoints(text, cx, cy, maxW, size, step){
 }
 
 /* ---------- Điều ước: chữ hội tụ, toả sáng, cuộn thành lốc xoáy rồi bay lên thành sao ---------- */
-let wish = null, wishStars = [];
-function sendWish(text, done){
+let wish = null, wishStars = [], round = 0;
+document.fonts.load("150px 'Pinyon Script'", toName || 'You');
+async function sendWish(text, done){
+  // canvas không tự tải bộ chữ có dấu: tải xong rồi mới vẽ, nếu không chữ có dấu bị đổi sang phông khác
+  text = text.normalize('NFC');
+  const now = round;
+  try{ await document.fonts.load("500 80px 'Dancing Script'", text); }catch(e){}
+  if(now !== round) return;                                     // đã bấm vẽ lại trong lúc chờ
   const cy = H*.46;
-  let t = textPoints(text, W/2, cy, W*.9, Math.min(84, H*.1), 2);
+  let t = textPoints(text, W/2, cy, W*.9, Math.min(72, H*.09), 2, "'Dancing Script', cursive", '500');
   const keep = Math.max(1, t.pts.length/950);
   const list = [];
   for(let i=0;i<t.pts.length;i+=keep){
@@ -318,7 +328,7 @@ window.veThem = dt => {
   if(!started && T >= AT.write + 15){ started = true; stepWish(); }   // đợi lời chúc viết xong
 };
 window.xoaThem = () => {
-  onNext = onWish = null; input.blur(); for(const el of [next, bar, surprise]) el.classList.remove('show');
+  round++; onNext = onWish = null; input.blur(); for(const el of [next, bar, surprise]) el.classList.remove('show');
   if(game) endGame();
   queue = []; wish = words = null; wishStars = []; spin = vel = 0; started = false;
   $('msg').classList.remove('an'); $('finale').classList.remove('show');
