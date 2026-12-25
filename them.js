@@ -260,7 +260,7 @@ function playViolin(done){
     list.push({ x, y, img:part.img, size:part.size, a:part.a, sx:rnd(W), sy:rnd(H*.9, -40), d:rnd(.9) });
   const file = $('violinFile'), ready = !file.error && file.readyState > 0;
   viol = { t:0, list, done, i:-1, next:2.4, len:BEAT, from:2.4, file: ready ? file : null, end:0 };
-  viol.end = 2.4 + (ready ? Math.min(30, file.duration || 30) : SONG.reduce((sum,n) => sum + n[1], 0)*BEAT) + .4;   // file dài thì lấy 30 giây đầu
+  viol.end = 2.4 + (ready ? Math.min(45, file.duration || 40) : SONG.reduce((sum,n) => sum + n[1], 0)*BEAT) + .4;   // phát tối đa 45 giây
   $('msg').classList.add('an');
 }
 function drawViolin(dt){
