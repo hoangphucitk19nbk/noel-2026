@@ -13,11 +13,11 @@
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;background:#050308}
   body{font-family:'Dancing Script',cursive;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 52%,#1b0e1c 0,#0a050d 38%,#050308 75%);transition:opacity 1.1s;cursor:pointer}
+  #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 52%,#2a1428 0,#10081a 45%,#050308 80%);transition:opacity 1.8s cubic-bezier(.45,0,.55,1);cursor:pointer}
   #stage.fade{opacity:0;z-index:4;pointer-events:none}
   #stage.gone{display:none}
   #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-  .text{position:absolute;left:0;right:0;text-align:center;padding:0 16px;transition:opacity .4s;pointer-events:none}
+  .text{position:absolute;left:0;right:0;text-align:center;padding:0 16px;transition:opacity 1.2s ease;pointer-events:none}
   header{top:15%}
   h1{font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(34px,min(9.5vw,8vh),72px);color:#fff0f3;text-shadow:0 0 10px rgba(255,170,195,.8),0 0 30px rgba(255,120,160,.4)}
   footer{top:70%}
@@ -31,9 +31,10 @@
   #gift:focus-visible{outline:2px dashed #ffb3c4;outline-offset:34px;border-radius:12px}
   #gift div,#gift span{position:absolute;display:block;transform-style:preserve-3d}
   /* vòng sáng mời chạm */
-  #ring{position:absolute;left:50%;top:52%;width:min(56vw,32vh,260px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px solid rgba(255,180,200,.6);pointer-events:none;animation:ring 2s ease-out infinite}
-  @keyframes ring{from{scale:.55;opacity:.9}to{scale:1.15;opacity:0}}
-  .opening #ring{display:none}
+  #ring{position:absolute;left:50%;top:52%;width:min(56vw,32vh,260px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px solid rgba(255,180,200,.6);pointer-events:none;animation:ring 3.4s ease-out infinite}
+  @keyframes ring{from{scale:.6;opacity:0}35%{opacity:.55}to{scale:1.15;opacity:0}}
+  #ring{transition:opacity .9s}
+  .opening #ring{animation:none;opacity:0}
   #float{inset:0;animation:float 3.2s ease-in-out infinite}
   @keyframes float{50%{transform:translateY(-8px)}}
   #tilt{inset:0;transform:rotateX(-20deg)}
@@ -74,9 +75,8 @@
   .knot{left:43%;bottom:-3%;width:14%;height:30%;border-radius:45%;background:radial-gradient(circle at 35% 30%,#ffe3ea,#ee8fa9 55%,#b6506f)}
   #gift .b2 .knot{display:none}
 
-  #glow{position:absolute;left:50%;top:52%;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;pointer-events:none;opacity:0;
-        background:radial-gradient(closest-side,#fff,rgba(255,190,210,.6) 14%,rgba(255,110,160,.18) 36%,transparent 62%)}
-  #flash{position:absolute;inset:0;background:#fff0f4;opacity:0;pointer-events:none;z-index:3}
+  #glow{position:absolute;left:50%;top:52%;width:120vmax;height:120vmax;margin:-60vmax;border-radius:50%;pointer-events:none;opacity:0;will-change:transform,opacity;
+        background:radial-gradient(closest-side,rgba(255,240,244,.85),rgba(255,184,208,.42) 20%,rgba(214,150,230,.14) 44%,transparent 68%)}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden}
   iframe.on{visibility:visible}
 </style>
@@ -105,7 +105,6 @@
   </button>
   <footer class="text"><p id="hint">Tap to open ✨</p></footer>
   <canvas id="fx" aria-hidden="true"></canvas>
-  <div id="flash"></div>
 </main>
 
 <script>
@@ -119,83 +118,62 @@ const target = 'cay.html' + location.search + hash;
 const tree = $('tree');
 tree.src = 'cay.html?cho=1' + hash + (hash ? '' : params.toString() ? '#' + params : '');
 
-/* ---------- Hạt sáng và sóng xung kích ---------- */
+/* ---------- Bụi tiên: hạt sáng mềm và sao lấp lánh ---------- */
 const cv = $('fx'), ctx = cv.getContext('2d');
 const TAU = Math.PI*2, rnd = (a=1,b=0) => b + Math.random()*(a-b);
-const COLORS = ['#ffffff','#ffd6e2','#ff9bb8','#ff6f9c','#ffe6b0'];
-let W, H, cx, cy, parts = [], waves = [], dust = [], mode = 'idle', t0 = 0, last = performance.now();
+const smooth = (a,b,v) => { const k = Math.min(1, Math.max(0, (v-a)/(b-a))); return k*k*(3-2*k); };
+function sprite(color, star){
+  const c = document.createElement('canvas'); c.width = c.height = 48;
+  const g = c.getContext('2d'), r = g.createRadialGradient(24,24,0,24,24,star?13:24);
+  r.addColorStop(0,'#fff'); r.addColorStop(.25,color); r.addColorStop(1,color+'00');
+  g.fillStyle = r; g.fillRect(0,0,48,48);
+  if(star){                                  // sao bốn cánh
+    g.fillStyle = color; g.beginPath(); g.moveTo(24,1);
+    for(const [x,y] of [[24,24],[47,24],[24,24],[24,47],[24,24],[1,24],[24,24],[24,1]]) g.quadraticCurveTo(24,24,x,y);
+    g.fill();
+  }
+  return c;
+}
+const SPR = [sprite('#ffb3cb'), sprite('#ffe3ec'), sprite('#ffd9a0'), sprite('#d9b8ff'), sprite('#ffe9b8', true), sprite('#ffc4d8', true)];
+let W, H, cx, cy, motes = [], drift = [], emitting = 0, emitted = 0, last = performance.now();
 function size(){
   const q = Math.min(devicePixelRatio||1, 1.5); W = innerWidth; H = innerHeight; cx = W/2; cy = H*.52;
   cv.width = W*q; cv.height = H*q; ctx.setTransform(q,0,0,q,0,0);
-  dust = Array.from({length: Math.min(160, W*H/6000|0)}, () => ({x:rnd(W), y:rnd(H), r:rnd(1.3,.3), v:rnd(14,3), p:rnd(TAU)}));
+  drift = Array.from({length: Math.min(70, W*H/11000|0)}, () => ({x:rnd(W), y:rnd(H), s:rnd(11,4), v:rnd(14,4), p:rnd(TAU), img:Math.random()*SPR.length|0}));
 }
-function spark(x, y, vx, vy, life, w){ parts.push({x,y,vx,vy,life,max:life,w,c:Math.random()*COLORS.length|0}); }
-function explode(power, n){
-  const unit = Math.max(W,H);
-  for(let i=0;i<n;i++){
-    const a = rnd(TAU), v = Math.pow(Math.random(), .6)*unit*power;
-    spark(cx, cy, Math.cos(a)*v, Math.sin(a)*v - rnd(unit*.12), rnd(2.1,.7), rnd(3.2,.8));
-  }
-  waves.push({t:0, speed:unit*1.5, w:9}, {t:-.12, speed:unit*1.1, w:4}, {t:-.26, speed:unit*.8, w:2});
+/* một hạt bay lên theo đường xoắn ốc rộng dần */
+function mote(){
+  motes.push({ t:0, life:rnd(3.4,2.2), a:rnd(TAU), spin:rnd(2.4,1.2), r:rnd(Math.min(W*.44, 260), 20), rise:rnd(H*.42, H*.08),
+               s:rnd(20,6), img:Math.random() < .2 ? 4 + (Math.random()*2|0) : Math.random()*4|0 });
 }
-
 function frame(now){
   if($('stage').classList.contains('gone')) return;
   const dt = Math.min(.05, (now-last)/1000); last = now;
   ctx.clearRect(0,0,W,H);
   ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = '#ffdbe4';
-  for(const d of dust){
-    d.y -= d.v*dt; if(d.y < -4) d.y = H+4;
-    ctx.globalAlpha = .2 + .5*Math.abs(Math.sin(now/700 + d.p));
-    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill();
+  for(const d of drift){
+    d.y -= d.v*dt; if(d.y < -12) d.y = H+12;
+    ctx.globalAlpha = .15 + .45*(.5 + .5*Math.sin(now/900 + d.p));
+    ctx.drawImage(SPR[d.img], d.x + Math.sin(now/1600 + d.p)*14 - d.s/2, d.y - d.s/2, d.s, d.s);
   }
-  const since = (now - t0)/1000;
-
-  if(mode === 'charge'){                       // hạt sáng bị hút vào hộp trước khi nổ
-    for(let i=0;i<14;i++){
-      const a = rnd(TAU), r = rnd(Math.max(W,H)*.45, 80);
-      spark(cx + Math.cos(a)*r, cy + Math.sin(a)*r, -Math.cos(a)*r*2.6, -Math.sin(a)*r*2.6, .36, rnd(2.4,.8));
-    }
+  if(emitting > 0){
+    emitting -= dt; emitted += dt*150*smooth(0, .9, 2.6 - emitting);      // tăng dần, không bùng đột ngột
+    while(emitted >= 1){ emitted--; mote(); }
   }
-  if(mode === 'boom'){
-    // cột sáng xoáy quay quanh tâm
-    ctx.save(); ctx.translate(cx,cy); ctx.rotate(since*1.1);
-    const fade = Math.max(0, 1 - since/1.6), len = Math.max(W,H)*Math.min(1, since*3);
-    ctx.fillStyle = '#ffc2d4';
-    for(let i=0;i<22;i++){ ctx.rotate(TAU/22); ctx.globalAlpha = fade*(i%2 ? .3 : .16); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(len, -len*.035); ctx.lineTo(len, len*.035); ctx.fill(); }
-    ctx.restore();
-    // phun tiếp hai luồng xoắn ốc bay lên
-    if(since < 1.5) for(let i=0;i<20;i++){
-      const a = since*14 + (i%2)*Math.PI + rnd(.5), v = rnd(W*.55, W*.2);
-      spark(cx, cy, Math.cos(a)*v, Math.sin(a)*v*.35 - rnd(H*.55, H*.2), rnd(1.3,.5), rnd(2.8,.8));
-    }
-  }
-  // vệt tia lửa: vẽ gộp theo màu cho mượt
-  const drag = Math.pow(.14, dt);
-  const paths = COLORS.map(() => [new Path2D(), new Path2D()]);
-  for(let i=parts.length;i--;){
-    const p = parts[i];
-    if((p.life -= dt) <= 0){ parts[i] = parts[parts.length-1]; parts.pop(); continue; }
-    if(mode !== 'charge'){ p.vx *= drag; p.vy = p.vy*drag + 90*dt; }
-    p.x += p.vx*dt; p.y += p.vy*dt;
-    const path = paths[p.c][p.w > 2 ? 1 : 0], tail = .035 + .02*p.w/3;
-    if(p.life/p.max > .2 || Math.random() < .5){ path.moveTo(p.x, p.y); path.lineTo(p.x - p.vx*tail - .5, p.y - p.vy*tail - .5); }
-  }
-  ctx.lineCap = 'round'; ctx.globalAlpha = .9;
-  paths.forEach(([thin,thick], i) => { ctx.strokeStyle = COLORS[i]; ctx.lineWidth = 1.4; ctx.stroke(thin); ctx.lineWidth = 3; ctx.stroke(thick); });
-  for(let i=waves.length;i--;){
-    const w = waves[i];
-    if((w.t += dt) < 0) continue;
-    const a = 1 - w.t/.85; if(a <= 0){ waves.splice(i,1); continue; }
-    ctx.globalAlpha = a; ctx.strokeStyle = '#ffd6e2'; ctx.lineWidth = w.w*a + .5;
-    ctx.beginPath(); ctx.arc(cx, cy, w.speed*(1 - Math.pow(1 - w.t/.85, 2))*.85, 0, TAU); ctx.stroke();
+  for(let i=motes.length;i--;){
+    const m = motes[i];
+    if((m.t += dt) >= m.life){ motes[i] = motes[motes.length-1]; motes.pop(); continue; }
+    const k = m.t/m.life, out = 1 - Math.pow(1-k, 2.2), a = m.a + m.spin*m.t;
+    const x = cx + Math.cos(a)*m.r*out, y = cy - m.rise*out + Math.sin(a)*m.r*out*.34;
+    const size = m.s*(.6 + .4*Math.sin(Math.PI*k));
+    ctx.globalAlpha = smooth(0,.18,k)*(1 - smooth(.55,1,k))*(.75 + .25*Math.sin(m.t*7 + m.a));
+    ctx.drawImage(SPR[m.img], x - size/2, y - size/2, size, size);
   }
   ctx.globalAlpha = 1;
   requestAnimationFrame(frame);
 }
 
-/* ---------- Một cú chạm: rung, hút sáng, rồi bùng nổ ---------- */
+/* ---------- Một cú chạm: nơ bung nhẹ, nắp nâng lên, bụi tiên bay ra ---------- */
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let opened = false;
 async function open(){
@@ -204,29 +182,24 @@ async function open(){
   let ready = false;
   try{ if(tree.contentWindow.moNhac){ tree.contentWindow.moNhac(); ready = true; } }catch(e){}
   $('stage').classList.add('opening');
-  const s = $('gift').offsetWidth;
+  const s = $('gift').offsetWidth, soft = 'cubic-bezier(.45,0,.3,1)';
 
-  mode = 'charge'; t0 = performance.now();
-  const shake = [];
-  for(let i=0;i<=16;i++){ const k = i/16; shake.push({ transform:`translate(${(i%2?1:-1)*k*9}px,0) rotate(${(i%2?-1:1)*k*7}deg) scale(${1 + k*.25})` }); }
-  $('gift').animate(shake, {duration:750, fill:'forwards'});
-  $('glow').animate([{opacity:0, transform:'scale(.05)'},{opacity:.7, transform:'scale(.22)'}], {duration:750, fill:'forwards'});
+  $('gift').animate([{transform:'none'},{transform:'translateY(-10px) rotate(-3deg) scale(1.08)', offset:.35},{transform:'translateY(-12px) rotate(2deg) scale(1.11)', offset:.7},{transform:'translateY(-10px) scale(1.12)'}], {duration:1100, easing:'ease-in-out', fill:'forwards'});
+  $('glow').animate([{opacity:0, transform:'scale(.08)'},{opacity:.55, transform:'scale(.3)'}], {duration:1200, easing:'ease-in-out', fill:'forwards'});
   await wait(750);
-
-  mode = 'boom'; t0 = performance.now(); parts.length = 0;
-  const big = W*H > 500000;
-  explode(1.5, big ? 2200 : 1400);
-  setTimeout(() => explode(.8, big ? 900 : 600), 300);
-  $('flash').animate([{opacity:0},{opacity:.95, offset:.08},{opacity:0}], {duration:700});
-  $('glow').animate([{opacity:1, transform:'scale(.2)'},{opacity:.9, transform:'scale(.9)', offset:.35},{opacity:.25, transform:'scale(1.15)'}], {duration:1700, fill:'forwards'});
-  $('stage').animate([0,1,2,3,4,5,6,7,8].map(i => ({ transform:`translate(${(i%2?1:-1)*(8-i)*2}px,${(i%3-1)*(8-i)*1.6}px)` })), {duration:550});
-  $('lid').animate([{transform:'none', opacity:1},{transform:`translate3d(${s*.8}px,${-s*3}px,0) rotateZ(200deg) rotateX(-160deg) scale(1.3)`, opacity:0}], {duration:900, easing:'cubic-bezier(.15,.8,.3,1)', fill:'forwards'});
-  $('gift').animate([{opacity:1, transform:'scale(1.45)'},{opacity:1, transform:'scale(1.1)', offset:.4},{opacity:0, transform:'scale(.3)'}], {duration:1500, fill:'forwards'});
-  await wait(1500);
+  emitting = 2.6;
+  $('lid').animate([{transform:'none', opacity:1},{transform:`translate3d(${s*.12}px,${-s*.55}px,0) rotateZ(9deg)`, opacity:1, offset:.45},{transform:`translate3d(${s*.3}px,${-s*1.5}px,0) rotateZ(20deg)`, opacity:0}], {duration:2200, easing:soft, fill:'forwards'});
+  await wait(500);
+  $('glow').animate([{opacity:.55, transform:'scale(.3)'},{opacity:1, transform:'scale(.8)'}], {duration:1600, easing:soft, fill:'forwards'});
+  await wait(1100);
   if(!ready){ location.href = target; return; }   // mở trực tiếp từ file: chuyển trang thường
-  tree.contentWindow.batDau(); tree.classList.add('on'); tree.focus();
+
+  // cảnh cây chạy sẵn bên dưới, trang hộp quà mờ dần đi ở phía trên
+  tree.classList.add('on');
+  tree.contentWindow.batDau();
+  $('gift').animate([{opacity:1},{opacity:0, transform:'translateY(14px) scale(.9)'}], {duration:1400, easing:soft, fill:'forwards'});
   $('stage').classList.add('fade');
-  await wait(1200); $('stage').classList.add('gone');
+  await wait(1900); $('stage').classList.add('gone'); tree.focus();
 }
 $('stage').onclick = open;          // chạm đâu cũng mở, cho dễ
 $('gift').onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } };

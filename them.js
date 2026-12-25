@@ -17,7 +17,7 @@ css.textContent = `
   #step .row{justify-content:center}
   #finale{position:fixed;left:0;right:0;top:0;display:none;text-align:center;padding:max(3vh,env(safe-area-inset-top)) 16px 40px;pointer-events:none;
           background:linear-gradient(rgba(3,7,9,.85) 60%,transparent)}
-  #finale.show{display:block}
+  #finale.show{display:block;animation:mo 1.4s ease}
   #finale [data-txt]{display:block;font-family:'Pinyon Script',cursive;line-height:1.15;color:#fff6dc;text-shadow:0 0 12px rgba(255,214,120,.9),0 0 36px rgba(255,170,60,.55)}
   #f1{font-size:clamp(44px,min(13vw,9vh),110px)}
   #f2{font-size:clamp(56px,min(18vw,12vh),150px);color:#ffe29a}
@@ -223,7 +223,7 @@ function drawGame(dt){
 }
 
 /* ---------- Pháo hoa ---------- */
-function fireworks(n){ for(let i=0;i<n;i++) after(i*.3, () => burst(rnd(W*.85,W*.15), rnd(H*.55,H*.1), 100, 280)); }
+function fireworks(n){ for(let i=0;i<n;i++) after(i*.3, () => burst(rnd(W*.85,W*.15), rnd(H*.55,H*.1), 55, 170)); }
 
 /* ---------- Chuỗi các chặng ---------- */
 const GIFTS = [
