@@ -23,12 +23,12 @@ css.textContent = `
   #next button:focus-visible{outline:2px dashed #ffd98a}
   #next svg{display:block;width:100%;height:100%;animation:nhun 2.6s ease-in-out infinite}
   @keyframes nhun{50%{transform:translateX(3px)}}
-  #wishbar{top:max(3vh,env(safe-area-inset-top));bottom:auto;width:min(96vw,540px,82vh);aspect-ratio:1;padding:0;border:0;border-radius:14px;
-    background:#fbe6c0 url(thiep.jpg) center/cover;box-shadow:0 18px 50px rgba(0,0,0,.65)}
-  #wishbar textarea{position:absolute;left:19%;right:19%;top:23%;width:62%;height:44%;padding:0;border:0;outline:0;resize:none;background:transparent;text-align:center;
-    color:#7a1f2e;font:500 clamp(18px,5.2vw,25px)/1.5 'Dancing Script',cursive;user-select:text;-webkit-user-select:text}
-  #wishbar textarea::placeholder{color:rgba(122,31,46,.45)}
-  #wishbar button{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);white-space:nowrap;background:#b4233c;border-color:#e2b765;font-size:16px;padding:7px 18px}
+  #wishbar{top:max(3vh,env(safe-area-inset-top));bottom:auto;width:min(94vw,470px,66vh);aspect-ratio:4/5;padding:0;border:0;border-radius:0;
+    background:url(thiep.svg) center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 16px 30px rgba(0,0,0,.6))}
+  #wishbar textarea{position:absolute;left:14%;top:21%;width:72%;height:52%;padding:0;border:0;outline:0;resize:none;background:transparent;text-align:center;
+    color:#ffeec2;caret-color:#ffd873;text-shadow:0 0 10px rgba(255,210,110,.6);font:500 clamp(19px,5.4vw,26px)/1.5 'Dancing Script',cursive;user-select:text;-webkit-user-select:text}
+  #wishbar textarea::placeholder{color:rgba(255,238,194,.5)}
+  #wishbar button{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);white-space:nowrap;background:#b4233c;border:1px solid #ffd873;box-shadow:0 0 16px rgba(255,200,90,.45);font-size:16px;padding:6px 18px}
   #surprise{bottom:calc(136px + env(safe-area-inset-bottom));width:min(92vw,380px);text-align:center;padding:12px 18px;border-radius:22px;background:rgba(28,10,30,.82);border:1px solid rgba(255,217,138,.55)}
   #surprise h3{font:400 28px 'Pinyon Script',cursive;color:#ffe9b8}
   #surprise p{font-size:17px;line-height:1.5}
@@ -302,7 +302,6 @@ function drawViolin(dt){
     v.from = v.next; v.len = beats*BEAT; v.next += v.len;
     if(v.i === 0){
       toast(v.file ? 'Last Christmas 🎻' : 'Silent Night 🎻', 5000);
-      snip = 0;
       if(v.file && !muted){ v.file.muted = false; v.file.currentTime = 0; v.file.play().catch(() => { v.file = null; }); }
     }
     if(!v.file) violinNote(freq, v.len);
@@ -333,12 +332,10 @@ function endViolin(){
 }
 
 /* ---------- Nhặt 10 bông tuyết: tuyết rơi xuống và nằm lại, chạm hoặc vuốt để nhặt ---------- */
-let game = null, pressing = false, snip = 0;          // snip: giây trong file violin được phát tới
-const SNIP = 1.3;                                      // mỗi bông tuyết cho bản nhạc chạy thêm chừng này
+let game = null, pressing = false;
 function startGame(done){ game = { got:0, next:0, flakes:[], flying:[], done }; $('msg').classList.add('an'); $('hud').style.display = 'block'; holdMusic(true);
   const file = $('violinFile');                    // đang ở trong cú chạm mũi tên: điện thoại mới cho phát file về sau
-  snip = 0;
-  if(!file.error){ file.muted = true; file.play().then(() => { if(!snip) file.pause(); file.muted = false; }).catch(() => { file.muted = false; }); }
+  if(!file.error){ file.muted = true; file.play().then(() => { if(!viol) file.pause(); file.muted = false; }).catch(() => { file.muted = false; }); }
 }
 function endGame(){ game = null; $('hud').style.display = 'none'; $('msg').classList.remove('an'); }
 function pick(x,y){
@@ -349,18 +346,8 @@ function pick(x,y){
     game.flakes.splice(i,1); game.got++;
     game.flying.push({ x:f.x, y:f.y, r:f.r, a:f.a, k:0 });
     burst(f.x, f.y, 16, 130); glyph(f.x, f.y);
-    if(game.got <= 10) playSnip(game.got);
+    if(game.got <= 10) violinNote(SONG[game.got - 1][0], .65);   // mỗi bông một nốt
   }
-}
-/* mỗi bông nối tiếp bản violin thêm một đoạn; chưa có file thì tự đàn từng nốt */
-function playSnip(n){
-  const file = $('violinFile');
-  if(file.error){ violinNote(SONG[n - 1][0], .65); return; }
-  if(muted) return;
-  if(!snip) file.currentTime = 0;
-  snip = Math.max(snip, file.currentTime) + SNIP;
-  file.muted = false;
-  file.play().catch(() => violinNote(SONG[n - 1][0], .65));
 }
 function flake(x,y,r,a){
   ctx.save(); ctx.translate(x,y); ctx.rotate(a); ctx.globalAlpha = 1; ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
@@ -389,7 +376,7 @@ function drawGame(dt){
     flake(f.x + (goal.x-f.x)*e, f.y + (goal.y-f.y)*e, f.r*(1 - .65*k), f.a + k*6);
     if(k >= 1) game.flying.splice(i,1);
   }
-  $('hud').textContent = `❄️ Catch a flake, hear the violin: ${Math.min(10, game.got)}/10`;
+  $('hud').textContent = `❄️ Catch a flake, hear a note: ${Math.min(10, game.got)}/10`;
   if(game.got >= 10 && !game.flying.length){ const done = game.done; endGame(); playViolin(done); }
 }
 
@@ -467,7 +454,6 @@ cv.addEventListener('pointercancel', () => { drag = null; pressing = false; });
 window.veThem = dt => {
   if(!drag){ spin += vel*dt; vel *= Math.exp(-2.5*dt); }
   if(gl) gl.uniform1f(U.uSpin, spin);
-  if(snip && $('violinFile').currentTime >= snip && !viol?.playing) $('violinFile').pause();
   drawWish(dt); drawName(dt); drawGame(dt); drawViolin(dt); drawGlyphs(dt);
   for(let i=queue.length;i--;) if(T >= queue[i].at){ const [job] = queue.splice(i,1); job.fn(); }
   if(!started && T >= AT.write + 15){ started = true; stepWish(); }   // đợi lời chúc viết xong
@@ -475,7 +461,7 @@ window.veThem = dt => {
 window.xoaThem = () => {
   round++; onNext = onWish = null; input.blur(); for(const el of [next, bar, surprise]) el.classList.remove('show');
   if(game) endGame();
-  endViolin(); snip = 0; $('violinFile').pause(); holdMusic(false); glyphs = [];
+  endViolin(); $('violinFile').pause(); holdMusic(false); glyphs = [];
   queue = []; wish = words = null; wishStars = []; spin = vel = 0; started = false;
   $('msg').classList.remove('an'); $('finale').classList.remove('show'); $('save').classList.remove('show');
 };
