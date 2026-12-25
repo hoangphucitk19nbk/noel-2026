@@ -25,18 +25,15 @@
   @keyframes breathe{50%{opacity:.45}}
   .opening .text{opacity:0}
 
-  /* ===== Hộp quà vẽ tay ===== */
-  #gift{--s:min(62vw,34vh,280px);position:absolute;left:50%;top:52%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border:0;background:none;cursor:pointer}
+  /* ===== Hộp quà mềm như video mẫu: nắp lơ lửng ===== */
+  #gift{--s:min(64vw,36vh,290px);position:absolute;left:50%;top:52%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border:0;background:none;cursor:pointer}
   #gift:focus-visible{outline:2px dashed #ffb3c4;outline-offset:12px;border-radius:50%}
-  #gift svg{width:100%;height:100%;overflow:visible;display:block;animation:float 4.2s ease-in-out infinite}
-  @keyframes float{50%{transform:translateY(-8px)}}
-  /* từng nét được "vẽ" ra, sau đó màu loang vào */
-  .ink{fill:none;stroke:#a9577a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s .2s ease-in-out forwards}
-  .thin{stroke-width:1;opacity:.55;animation-delay:.6s}
-  .white{stroke:#fff;stroke-width:2;opacity:.8;animation-delay:1.2s}
-  .wash{opacity:0;animation:wash 1.4s 1.1s ease forwards}
-  @keyframes draw{to{stroke-dashoffset:0}}
-  @keyframes wash{to{opacity:1}}
+  #gift svg{width:100%;height:100%;overflow:visible;display:block;animation:hien 1.6s ease both}
+  @keyframes hien{from{opacity:0;transform:translateY(14px)}}
+  .float{animation:float 4.6s ease-in-out infinite}
+  .hover{animation:hover 4.6s -.7s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-4px)}}
+  @keyframes hover{50%{transform:translateY(-11px)}}
   #lid{transform-box:fill-box;transform-origin:center}
   /* vòng sáng mời chạm */
   #ring{position:absolute;left:50%;top:52%;width:min(70vw,40vh,320px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px solid rgba(255,190,210,.45);pointer-events:none;animation:ring 3.4s ease-out infinite}
@@ -61,50 +58,40 @@
   <button id="gift" aria-label="Open your gift">
     <svg viewBox="0 0 200 200" aria-hidden="true">
       <defs>
-        <radialGradient id="paper" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fffafb"/><stop offset=".65" stop-color="#fbe0e8"/><stop offset="1" stop-color="#efc0d1"/></radialGradient>
-        <linearGradient id="silk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd3df"/><stop offset=".5" stop-color="#f4a1ba"/><stop offset="1" stop-color="#dc7a9b"/></linearGradient>
-        <radialGradient id="inside"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffd9b8"/><stop offset="1" stop-color="#c9789a"/></radialGradient>
+        <radialGradient id="halo"><stop offset="0" stop-color="#ffd9e2" stop-opacity=".34"/><stop offset=".55" stop-color="#ffb9cc" stop-opacity=".1"/><stop offset="1" stop-color="#ffb9cc" stop-opacity="0"/></radialGradient>
+        <linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7e1e6"/></linearGradient>
+        <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#edd3da"/><stop offset="1" stop-color="#d5b1be"/></linearGradient>
+        <linearGradient id="silk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0d9"/><stop offset="1" stop-color="#f2a7b8"/></linearGradient>
+        <linearGradient id="silk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeb0bf"/><stop offset="1" stop-color="#d98fa3"/></linearGradient>
+        <radialGradient id="inside" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#ffdccb"/><stop offset="1" stop-color="#d59aaa"/></radialGradient>
       </defs>
+      <circle cx="100" cy="112" r="112" fill="url(#halo)"/>
 
-      <!-- thân hộp: đáy phình nhẹ, góc bo tròn -->
-      <g class="wash">
-        <path fill="url(#paper)" d="M47 104C46 126 48 150 53 164Q56 172 67 173C90 177 116 176 134 173Q146 172 148 163C153 145 154 124 153 104Z"/>
-        <ellipse fill="url(#inside)" cx="100" cy="104" rx="53" ry="9"/>
-        <path fill="url(#silk)" d="M90 112C88 134 89 156 91 175Q100 177 110 175C112 154 112 132 110 112Z"/>
-        <path fill="#e9a9c0" opacity=".3" d="M47 108C72 120 128 120 153 108L153 118C128 130 72 130 47 118Z"/>
-      </g>
-      <path class="ink" pathLength="1" d="M47 105C46 126 48 150 53 164Q56 172 67 173C90 177 116 176 134 173Q146 172 148 163C153 145 154 124 153 105"/>
-      <path class="ink thin" pathLength="1" d="M50 112C49 130 51 150 56 163Q61 171 74 172M150 114C151 134 149 150 145 163"/>
-      <path class="ink" pathLength="1" d="M90 115C88 134 89 156 91 175M110 115C112 134 112 154 110 175"/>
-      <path class="ink white" pathLength="1" d="M55 124C54 136 56 148 59 156"/>
-      <!-- hoa nhỏ và chấm trang trí -->
-      <g class="wash" fill="#eb8fae">
-        <path d="M69 143c-3-6 5-9 4-2 6-4 9 4 2 4 5 5-3 10-4 3-2 7-10 2-4-1-7 0-5-8 2-4z"/>
-        <path d="M129 133c-2-5 4-7 3-2 5-3 7 3 2 3 4 4-2 8-3 3-2 5-8 2-3-1-6 0-4-6 1-3z"/>
-        <circle cx="70" cy="128" r="1.8"/><circle cx="62" cy="158" r="1.5"/><circle cx="130" cy="157" r="2"/><circle cx="141" cy="145" r="1.4"/><circle cx="78" cy="164" r="1.3"/>
+      <!-- thân hộp -->
+      <g class="float" stroke-linejoin="round" stroke-width="3.5">
+        <path fill="url(#inside)" stroke="#fbe9ed" d="M46 118L118 104L156 114L84 129Z"/>
+        <path fill="url(#shade)" stroke="url(#shade)" d="M46 119L84 129L85 180L48 167Z"/>
+        <path fill="url(#lit)" stroke="url(#lit)" d="M84 129L156 115L153 164L85 180Z"/>
+        <path fill="url(#silk2)" d="M60 123L71 126L72 175L62 171Z"/>
+        <path fill="url(#silk)" d="M112 123.5L125 121L124 171L112 174Z"/>
       </g>
 
-      <!-- nắp và nơ -->
-      <g id="lid">
-        <g class="wash">
-          <path fill="url(#paper)" d="M40 88Q39 81 49 80C80 75 122 75 151 80Q161 82 160 89C161 96 160 103 155 106C122 113 78 113 45 106Q39 101 40 88Z"/>
-          <path fill="url(#silk)" d="M89 77Q100 75 111 77C112 89 112 101 111 111Q100 113 89 111C88 100 88 88 89 77Z"/>
-          <path fill="url(#silk)" d="M98 76C88 52 62 40 55 52C48 66 68 80 98 79Z"/>
-          <path fill="url(#silk)" d="M102 76C112 52 138 40 145 52C152 66 132 80 102 79Z"/>
-          <path fill="url(#silk)" d="M96 81C86 88 78 96 66 98L74 101L72 109C84 103 93 93 100 83Z"/>
-          <path fill="url(#silk)" d="M104 81C114 88 122 96 134 98L126 101L128 109C116 103 107 93 100 83Z"/>
-          <ellipse fill="#c96a8c" opacity=".45" cx="75" cy="63" rx="12" ry="6" transform="rotate(28 75 63)"/>
-          <ellipse fill="#c96a8c" opacity=".45" cx="125" cy="63" rx="12" ry="6" transform="rotate(-28 125 63)"/>
-          <ellipse fill="url(#silk)" cx="100" cy="77" rx="9" ry="8"/>
+      <!-- nắp và nơ, lơ lửng phía trên -->
+      <g id="lid"><g class="hover" stroke-linejoin="round" stroke-width="3.5">
+        <path fill="url(#lit)" stroke="url(#lit)" d="M38 72L118 54L164 66L82 86Z"/>
+        <path fill="url(#shade)" stroke="url(#shade)" d="M38 73L82 87L82 105L39 90Z"/>
+        <path fill="url(#lit)" stroke="url(#lit)" d="M82 87L164 67L163 85L82 105Z"/>
+        <path fill="#f9c3ce" d="M55 77.5L66 81L147 61.5L136 58.5Z"/>
+        <path fill="#f9c3ce" d="M115 78L128 75L83 62L70 65Z"/>
+        <path fill="url(#silk2)" d="M55 77.5L66 81L66 100L56 96.5Z"/>
+        <path fill="url(#silk)" d="M115 78L128 75L128 94.5L115 98Z"/>
+        <g fill="none" stroke-linecap="round">
+          <path stroke="url(#silk)" stroke-width="6.5" d="M99 69C84 66 62 50 68 39C76 28 96 50 99 69C102 48 119 29 130 36C141 46 119 67 99 69"/>
+          <path stroke="#fff3f5" stroke-width="1.6" opacity=".85" d="M70 40C76 34 86 43 92 52M109 47C116 37 126 33 131 39"/>
+          <path stroke="url(#silk)" stroke-width="5" d="M97 71Q88 76 80 75M101 71Q109 75 118 70"/>
         </g>
-        <path class="ink" pathLength="1" d="M40 89Q39 81 49 80C80 75 122 75 151 80Q161 82 160 89C161 96 160 103 155 106C122 113 78 113 45 106Q39 101 40 89"/>
-        <path class="ink thin" pathLength="1" d="M42 94C74 101 128 101 158 93"/>
-        <path class="ink" pathLength="1" d="M98 76C88 52 62 40 55 52C48 66 68 80 92 79M102 76C112 52 138 40 145 52C152 66 132 80 108 79"/>
-        <path class="ink thin" pathLength="1" d="M92 73C84 60 70 52 63 57M108 73C116 60 130 52 137 57"/>
-        <path class="ink" pathLength="1" d="M95 82C86 89 78 96 66 98L74 101L72 109C84 103 93 93 99 85M105 82C114 89 122 96 134 98L126 101L128 109C116 103 107 93 101 85"/>
-        <path class="ink" pathLength="1" d="M91 77C91 67 109 67 109 77C109 87 91 87 91 77"/>
-        <path class="ink white" pathLength="1" d="M61 53C58 59 61 66 68 70M48 86C56 83 64 82 72 81"/>
-      </g>
+        <ellipse fill="url(#silk)" cx="99" cy="69" rx="6.5" ry="5"/>
+      </g></g>
     </svg>
   </button>
   <footer class="text"><p id="hint">Tap to open ✨</p></footer>
