@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -72,17 +72,17 @@
 <div id="pen"></div>
 
 <dialog id="share">
-  <h2>Gửi cho người thương</h2>
-  <label>Tên người nhận<input id="inTo" maxlength="30" placeholder="Ví dụ: Lan"></label>
-  <label>Tên của bạn<input id="inFrom" maxlength="30" placeholder="Ví dụ: Phúc"></label>
+  <h2>Send to someone</h2>
+  <label>Their name<input id="inTo" maxlength="30" placeholder="e.g. Lan"></label>
+  <label>Your name<input id="inFrom" maxlength="30" placeholder="e.g. Phuc"></label>
   <p id="note"></p>
-  <div class="row"><button id="close">Đóng</button><button id="copy" class="on">Sao chép link</button><button id="send" class="on" hidden>Gửi…</button></div>
+  <div class="row"><button id="close">Close</button><button id="copy" class="on">Copy link</button><button id="send" class="on" hidden>Share…</button></div>
 </dialog>
 
 <nav>
-  <button id="replay" title="Vẽ lại" aria-label="Vẽ lại">↻</button>
-  <button id="music" title="Bật/tắt nhạc" aria-label="Bật/tắt nhạc">♪ Tắt</button>
-  <button id="link" title="Tạo link" aria-label="Tạo link">🔗</button>
+  <button id="replay" title="Replay" aria-label="Replay">↻</button>
+  <button id="music" title="Music on/off" aria-label="Music on/off">♪ Off</button>
+  <button id="link" title="Make a link" aria-label="Make a link">🔗</button>
   <button id="full" hidden>⛶</button>
 </nav>
 
@@ -136,7 +136,7 @@ void main(){
   vec2 pos; float size = (1.5 + 2.6*r4*r4) * uS; float alpha = 0.; float z = 0.;
   vec3 white = vec3(1.,.96,.86), gold = vec3(1.,.72,.22), red = vec3(1.,.1,.12);
   vec3 deep = vec3(.015,.34,.14), green = vec3(.05,.66,.22), lime = vec3(.42,.9,.34);
-  vec3 col = mix(vec3(.55,.9,.45), vec3(1.,.82,.4), r2);   // bụi sáng trước khi thành cây
+  vec3 col = mix(vec3(1.,.5,.7), vec3(1.,.93,.95), r2*r2);   // bụi sáng trước khi thành cây
 
   if(role > 3.5){
     if(r4 < .3){                        // sao nhấp nháy
@@ -300,7 +300,7 @@ function layout(){
     gl.viewport(0,0,glc.width,glc.height);
     gl.uniform2f(U.uRes, W, H);
     gl.uniform1f(U.uCx, tree.cx); gl.uniform1f(U.uBase, tree.base); gl.uniform1f(U.uH, h); gl.uniform1f(U.uR, tree.r);
-    gl.uniform1f(U.uBox, tree.box); gl.uniform1f(U.uDisc, Math.min(W*.46, h*.75)); gl.uniform1f(U.uDpr, DPR);
+    gl.uniform1f(U.uBox, tree.box); gl.uniform1f(U.uDisc, Math.min(W*.52, h*.9)); gl.uniform1f(U.uDpr, DPR);
     gl.uniform1f(U.uS, Math.max(.75, Math.min(1.25, h/520)));
   }
 }
@@ -408,7 +408,7 @@ function reset(){
 /* ---------- Tương tác ---------- */
 $('replay').onclick = reset;
 if(document.documentElement.requestFullscreen){
-  $('full').hidden = false; $('full').title = 'Toàn màn hình';
+  $('full').hidden = false; $('full').title = 'Full screen';
   $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 }
 
@@ -451,7 +451,7 @@ function startSynth(){
 }
 function setMusic(on){
   playing = on;
-  $('music').textContent = on ? '♪ Bật' : '♪ Tắt';
+  $('music').textContent = on ? '♪ On' : '♪ Off';
   $('music').classList.toggle('on', on);
   if(on){
     if(useFile) bgm.play().catch(() => setMusic(false));
@@ -479,12 +479,12 @@ function makeLink(){
   return u.href;
 }
 const local = ['localhost','127.0.0.1',''].includes(location.hostname);
-function note(){ $('note').textContent = makeLink() + (local ? ' (link thử trên máy, đưa lên mạng rồi người khác mới mở được)' : ''); }
+function note(){ $('note').textContent = makeLink() + (local ? ' (local test link, publish the page so others can open it)' : ''); }
 $('link').onclick = () => { $('inTo').value = toName; $('inFrom').value = fromName; note(); $('share').showModal(); };
 $('inTo').oninput = $('inFrom').oninput = note;
 $('close').onclick = () => $('share').close();
-$('copy').onclick = () => navigator.clipboard.writeText(makeLink()).then(() => $('copy').textContent = 'Đã chép ✓', () => $('copy').textContent = 'Hãy giữ vào link để chép');
-$('share').addEventListener('close', () => $('copy').textContent = 'Sao chép link');
+$('copy').onclick = () => navigator.clipboard.writeText(makeLink()).then(() => $('copy').textContent = 'Copied ✓', () => $('copy').textContent = 'Press and hold the link to copy');
+$('share').addEventListener('close', () => $('copy').textContent = 'Copy link');
 if(navigator.share){ $('send').hidden = false; $('send').onclick = () => navigator.share({title:'Quà Giáng sinh 🎄', url:makeLink()}).catch(() => {}); }
 
 let rsTimer;

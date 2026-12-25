@@ -33,13 +33,13 @@ document.body.insertAdjacentHTML('beforeend', `
   <div id="hud"></div>
   <div id="toast" role="status"></div>
   <div id="finale" aria-live="polite">
-    <span data-txt id="f1">Merry Christmas</span><span data-txt id="f2"></span><span data-txt id="f3">Cảm ơn bạn đã đi hết món quà này 🎄</span>
-    <div class="row"><button id="save" class="on">📸 Lưu thiệp</button></div>
+    <span data-txt id="f1">Merry Christmas</span><span data-txt id="f2"></span><span data-txt id="f3">Thank you for opening every part of this gift 🎄</span>
+    <div class="row"><button id="save" class="on">📸 Save card</button></div>
   </div>
   <dialog id="step"><div class="dots"></div><h2></h2><div class="big"></div><div class="txt"></div>
-    <input maxlength="36" placeholder="Ví dụ: Năm mới thật vui"><div class="row"><button class="on"></button></div></dialog>
+    <input maxlength="36" placeholder="e.g. A happy new year"><div class="row"><button class="on"></button></div></dialog>
 `);
-$('f2').textContent = toName || 'Bạn';
+$('f2').textContent = toName || 'You';
 // nút tạo link chỉ dành cho người gửi: thêm ?tao vào cuối đường dẫn để hiện
 if(!new URLSearchParams(location.search).has('tao')) $('link').hidden = true;
 
@@ -66,7 +66,7 @@ function card(step, title, icon, text, ok, done, ask=false){
 }
 okBtn.onclick = () => {
   const value = input.value.trim();
-  if(!input.hidden && !value){ input.focus(); input.placeholder = 'Viết một điều ước đã nhé ✨'; return; }
+  if(!input.hidden && !value){ input.focus(); input.placeholder = 'Type your wish first ✨'; return; }
   pending = false; dlg.close(); onOk && onOk(value);
 };
 input.onkeydown = e => { if(e.key === 'Enter') okBtn.click(); };
@@ -161,7 +161,7 @@ const easeR = v => 1 - Math.pow(1-v, 3);
 /* ---------- Tên bằng sao ---------- */
 let words = null;
 function showName(done){
-  const pts = textPoints(toName || 'Bạn', W/2, H*(land?.3:.19), W*.86, Math.min(150, W*.2, H*.16)).pts;
+  const pts = textPoints(toName || 'You', W/2, H*(land?.3:.19), W*.86, Math.min(150, W*.2, H*.16)).pts;
   $('msg').classList.add('an');
   words = { t:0, done, list: pts.map(([x,y]) => ({ x, y, sx:rnd(W), sy:rnd(-H*.1, H*.6), d:rnd(.8) })) };
 }
@@ -177,29 +177,49 @@ function drawName(dt){
   if(t > 7.6){ const done = words.done; words = null; $('msg').classList.remove('an'); done(); }
 }
 
-/* ---------- Bắt 10 bông tuyết ---------- */
-let game = null;
-function startGame(done){ game = { got:0, next:0, flakes:[], done }; $('msg').classList.add('an'); $('hud').style.display = 'block'; }
+/* ---------- Nhặt 10 bông tuyết: tuyết rơi xuống và nằm lại, chạm hoặc vuốt để nhặt ---------- */
+let game = null, pressing = false;
+function startGame(done){ game = { got:0, next:0, flakes:[], flying:[], done }; $('msg').classList.add('an'); $('hud').style.display = 'block'; }
 function endGame(){ game = null; $('hud').style.display = 'none'; $('msg').classList.remove('an'); }
-function drawGame(dt){
+function pick(x,y){
   if(!game) return;
-  if((game.next -= dt) <= 0){
-    game.next = .42;
-    game.flakes.push({ x:rnd(W*.88, W*.12), y:-30, v:rnd(200,120)*Math.max(.8, H/800), r:rnd(26,19), a:rnd(TAU) });
-  }
-  ctx.lineCap = 'round';
   for(let i=game.flakes.length;i--;){
     const f = game.flakes[i];
-    f.y += f.v*dt; f.a += dt; f.x += Math.sin(f.a*2)*25*dt;
-    if(f.y > H+40){ game.flakes.splice(i,1); continue; }
-    ctx.globalCompositeOperation = 'lighter'; dot(SP.white, f.x, f.y, f.r*3, .45); ctx.globalCompositeOperation = 'source-over';
-    ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.a); ctx.globalAlpha = 1; ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    for(let k=0;k<6;k++){ ctx.rotate(TAU/6); ctx.moveTo(0,0); ctx.lineTo(0,-f.r); ctx.moveTo(0,-f.r*.55); ctx.lineTo(f.r*.25,-f.r*.8); ctx.moveTo(0,-f.r*.55); ctx.lineTo(-f.r*.25,-f.r*.8); }
-    ctx.stroke(); ctx.restore();
+    if(Math.hypot(x-f.x, y-f.y) > f.r + 28) continue;
+    game.flakes.splice(i,1); game.got++;
+    game.flying.push({ x:f.x, y:f.y, r:f.r, a:f.a, k:0 });
+    burst(f.x, f.y, 16, 130);
   }
-  $('hud').textContent = `❄️ Chạm vào bông tuyết: ${game.got}/10`;
-  if(game.got >= 10){ const done = game.done; endGame(); fireworks(5); done(); }
+}
+function flake(x,y,r,a){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(a); ctx.globalAlpha = 1; ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for(let k=0;k<6;k++){ ctx.rotate(TAU/6); ctx.moveTo(0,0); ctx.lineTo(0,-r); ctx.moveTo(0,-r*.55); ctx.lineTo(r*.25,-r*.8); ctx.moveTo(0,-r*.55); ctx.lineTo(-r*.25,-r*.8); }
+  ctx.stroke(); ctx.restore();
+}
+function drawGame(dt){
+  if(!game) return;
+  if((game.next -= dt) <= 0 && game.flakes.length < 12){
+    game.next = .35;
+    game.flakes.push({ x:rnd(W*.9, W*.1), y:-30, ground:rnd(H - 110, H*.52), v:rnd(230,160)*Math.max(.8, H/800), r:rnd(27,20), a:rnd(TAU) });
+  }
+  for(const f of game.flakes){
+    const resting = f.y >= f.ground;
+    if(!resting){ f.y = Math.min(f.ground, f.y + f.v*dt); f.a += dt*1.6; f.x += Math.sin(f.a*2)*20*dt; }
+    ctx.globalCompositeOperation = 'lighter';
+    dot(SP.white, f.x, f.y, f.r*(resting ? 3.4 + .7*Math.sin(T*4 + f.x) : 3), .5);
+    ctx.globalCompositeOperation = 'source-over';
+    flake(f.x, f.y, f.r, f.a);
+  }
+  const goal = { x:W/2, y:36 };
+  ctx.globalCompositeOperation = 'source-over';
+  for(let i=game.flying.length;i--;){
+    const f = game.flying[i], k = f.k = Math.min(1, f.k + dt*2), e = k*k;
+    flake(f.x + (goal.x-f.x)*e, f.y + (goal.y-f.y)*e, f.r*(1 - .65*k), f.a + k*6);
+    if(k >= 1) game.flying.splice(i,1);
+  }
+  $('hud').textContent = `❄️ Pick up the snowflakes: ${Math.min(10, game.got)}/10`;
+  if(game.got >= 10 && !game.flying.length){ const done = game.done; endGame(); fireworks(5); done(); }
 }
 
 /* ---------- Pháo hoa ---------- */
@@ -207,15 +227,15 @@ function fireworks(n){ for(let i=0;i<n;i++) after(i*.3, () => burst(rnd(W*.85,W*
 
 /* ---------- Chuỗi các chặng ---------- */
 const GIFTS = [
-  { title:'Quẻ may mắn 2027', icon:'🍀', ok:'Mình tin nè', text:'Năm tới bạn sẽ gặp nhiều người thú vị, và có ít nhất một người khiến bạn cười thật nhiều.' },
-  { title:'Phiếu quà tặng', icon:'☕', ok:'Nhận phiếu', text:`Một ly cacao nóng dành riêng cho ${toName || 'bạn'}. Hạn dùng: khi nào bạn rảnh.` },
-  { title:'Niềm vui bất ngờ', icon:'🎆', ok:'Bắn pháo hoa', text:'Chúc bạn một năm mới rực rỡ như bầu trời đêm nay.' }
+  { title:'Your 2027 fortune', icon:'🍀', ok:'I believe it', text:'You will meet lovely people next year, and at least one of them will make you laugh a lot.' },
+  { title:'Gift voucher', icon:'☕', ok:'Claim it', text:`One hot cocoa, just for ${toName || 'you'}. Valid whenever you are free.` },
+  { title:'A little surprise', icon:'🎆', ok:'Fireworks!', text:'May your new year be as bright as the sky tonight.' }
 ];
 let started = false;
-const stepWish = () => card(1, 'Điều ước Giáng sinh', '🌠', 'Viết một điều bạn mong. Nó không được gửi đi đâu, chỉ bay lên trời thôi.', 'Gửi lên trời ✨',
+const stepWish = () => card(1, 'Make a wish', '🌠', 'Type one wish. It is not sent anywhere, it only flies up to the sky.', 'Send it up ✨',
   text => sendWish(text, () => after(1.2, stepName)), true);
-const stepName = () => card(2, 'Nhìn lên trời nhé', '✨', 'Những vì sao có điều muốn nói với bạn.', 'Xem nào', () => showName(() => after(.6, stepGame)));
-const stepGame = () => card(3, 'Thử thách nhỏ', '❄️', 'Chạm đủ 10 bông tuyết để mở món quà bí mật.', 'Bắt đầu', () => startGame(() => after(1.6, stepGift)));
+const stepName = () => card(2, 'Look up', '✨', 'The stars have something to tell you.', 'Show me', () => showName(() => after(.6, stepGame)));
+const stepGame = () => card(3, 'Catch the snow', '❄️', 'Tap or swipe to pick up 10 snowflakes and unlock a secret gift.', 'Start', () => startGame(() => after(1.6, stepGift)));
 const stepGift = () => {
   const g = GIFTS[Math.random()*3|0];
   card(4, g.title, g.icon, g.text, g.ok, () => { fireworks(10); meteorWave(); after(3.6, finale); });
@@ -246,7 +266,7 @@ function saveCard(){
   });
   const url = c.toDataURL('image/png'), bin = atob(url.split(',')[1]);
   const file = new File([Uint8Array.from(bin, ch => ch.charCodeAt(0))], 'thiep-giang-sinh-2026.png', {type:'image/png'});
-  const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Đã lưu thiệp 📸'); };
+  const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast('Card saved 📸'); };
   if(matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files:[file]})) navigator.share({files:[file]}).catch(e => { if(e.name !== 'AbortError') download(); });
   else download();
 }
@@ -254,22 +274,19 @@ $('save').onclick = saveCard;
 
 /* ---------- Chạm và vuốt trên cảnh chính ---------- */
 cv.addEventListener('pointerdown', e => {
-  if(game){
-    const i = game.flakes.findIndex(f => Math.hypot(e.clientX-f.x, e.clientY-f.y) < f.r + 22);
-    if(i >= 0){ burst(game.flakes[i].x, game.flakes[i].y, 14, 120); game.flakes.splice(i,1); game.got++; }
-    return;
-  }
+  if(game){ pressing = true; pick(e.clientX, e.clientY); cv.setPointerCapture(e.pointerId); return; }
   drag = { x:e.clientX, y:e.clientY, last:e.clientX, moved:false };
   cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove', e => {
+  if(pressing) pick(e.clientX, e.clientY);
   if(!drag) return;
   if(Math.hypot(e.clientX-drag.x, e.clientY-drag.y) > 9) drag.moved = true;
   if(drag.moved){ const d = (e.clientX - drag.last)*-.008; spin += d; vel = d*40; }
   drag.last = e.clientX;
 });
-cv.addEventListener('pointerup', e => { if(drag && !drag.moved) burst(e.clientX, e.clientY, 20, 130); drag = null; });
-cv.addEventListener('pointercancel', () => drag = null);
+cv.addEventListener('pointerup', e => { pressing = false; if(drag && !drag.moved) burst(e.clientX, e.clientY, 20, 130); drag = null; });
+cv.addEventListener('pointercancel', () => { drag = null; pressing = false; });
 
 /* ---------- Được mã chính gọi mỗi khung hình ---------- */
 window.veThem = dt => {

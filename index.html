@@ -1,101 +1,96 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#030709">
-<title>Có quà Giáng sinh cho bạn 🎁</title>
-<meta property="og:title" content="Có một món quà Giáng sinh cho bạn 🎁">
-<meta property="og:description" content="Chạm 3 lần để mở nhé!">
+<meta name="theme-color" content="#050308">
+<title>A Christmas gift for you 🎁</title>
+<meta property="og:title" content="A Christmas gift for you 🎁">
+<meta property="og:description" content="Tap to open it!">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;overflow:hidden;background:#030709}
+  html,body{height:100%;overflow:hidden;background:#050308}
   body{font-family:'Dancing Script',cursive;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 60%,#12342a 0,#07141a 45%,#030709 100%);transition:opacity 1s}
+  #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 52%,#1b0e1c 0,#0a050d 38%,#050308 75%);transition:opacity 1.1s;cursor:pointer}
+  #stage.fade{opacity:0;z-index:4;pointer-events:none}
   #stage.gone{display:none}
-  #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .text{position:absolute;left:0;right:0;text-align:center;padding:0 16px;transition:opacity .5s;pointer-events:none}
-  header{top:11%}
-  h1{font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(40px,min(12vw,10vh),86px);color:#fff6dc;text-shadow:0 0 10px rgba(255,214,120,.75),0 0 34px rgba(255,180,70,.4)}
-  footer{top:76%}
-  #hint{font-size:clamp(18px,min(5.4vw,3.4vh),26px);color:#dbe9dc}
-  #dots{display:flex;gap:12px;justify-content:center;margin-top:12px}
-  #dots i{width:10px;height:10px;border-radius:50%;border:1px solid #ffd98a;transition:.3s}
-  #dots i.on{background:#ffd98a;box-shadow:0 0 12px #ffd98a}
+  #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .text{position:absolute;left:0;right:0;text-align:center;padding:0 16px;transition:opacity .4s;pointer-events:none}
+  header{top:15%}
+  h1{font-family:'Pinyon Script',cursive;font-weight:400;font-size:clamp(34px,min(9.5vw,8vh),72px);color:#fff0f3;text-shadow:0 0 10px rgba(255,170,195,.8),0 0 30px rgba(255,120,160,.4)}
+  footer{top:70%}
+  #hint{font-size:clamp(20px,min(6vw,3.6vh),28px);color:#f3dbe2;animation:breathe 1.8s ease-in-out infinite}
+  @keyframes breathe{50%{opacity:.45}}
   .opening .text{opacity:0}
 
-  /* ===== Hộp quà 3D ===== */
-  #gift{--s:min(46vw,27vh,230px);position:absolute;left:50%;top:52%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);
-        border:0;background:none;cursor:pointer;perspective:calc(var(--s)*4.5);transition:opacity .8s,transform .8s}
-  #gift:focus-visible{outline:2px dashed #ffd98a;outline-offset:30px;border-radius:12px}
+  /* ===== Hộp quà 3D trắng hồng như video mẫu ===== */
+  #gift{--s:min(30vw,17vh,140px);position:absolute;left:50%;top:52%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);
+        border:0;background:none;cursor:pointer;perspective:calc(var(--s)*4.5)}
+  #gift:focus-visible{outline:2px dashed #ffb3c4;outline-offset:34px;border-radius:12px}
   #gift div,#gift span{position:absolute;display:block;transform-style:preserve-3d}
+  /* vòng sáng mời chạm */
+  #ring{position:absolute;left:50%;top:52%;width:min(56vw,32vh,260px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px solid rgba(255,180,200,.6);pointer-events:none;animation:ring 2s ease-out infinite}
+  @keyframes ring{from{scale:.55;opacity:.9}to{scale:1.15;opacity:0}}
+  .opening #ring{display:none}
   #float{inset:0;animation:float 3.2s ease-in-out infinite}
   @keyframes float{50%{transform:translateY(-8px)}}
   #tilt{inset:0;transform:rotateX(-20deg)}
   #rotor{inset:0;transform:rotateY(-34deg)}
-  .side{left:0;top:20%;width:100%;height:76%;border-radius:3px;
+  .side{left:0;top:20%;width:100%;height:76%;border-radius:2px;
     background:
-      linear-gradient(90deg,transparent 41%,#8a5a12 41.6%,#f6cd68 45%,#fff3c4 50%,#f0c257 55%,#8a5a12 58.4%,transparent 59%),
-      linear-gradient(180deg,rgba(0,0,0,.45),transparent 26%,transparent 78%,rgba(0,0,0,.25)),
-      radial-gradient(circle,rgba(255,225,150,.55) 0 1.6px,transparent 2.4px) 0 0/22px 22px,
-      linear-gradient(135deg,#d4264a,#a50f31 55%,#7c0822);
-    box-shadow:inset 0 0 0 1px rgba(255,220,160,.25)}
+      linear-gradient(90deg,transparent 41%,#b6506f 42%,#f095ae 46%,#ffd0dc 50%,#ea829f 55%,#b6506f 58%,transparent 59%),
+      linear-gradient(180deg,rgba(90,30,55,.3),transparent 28%,transparent 80%,rgba(90,30,55,.18)),
+      linear-gradient(135deg,#fffafb,#f8e4e9 55%,#e9c9d3)}
   .s1{transform:translateZ(calc(var(--s)/2))}
-  .s2{transform:rotateY(90deg) translateZ(calc(var(--s)/2));filter:brightness(.72)}
-  .s3{transform:rotateY(180deg) translateZ(calc(var(--s)/2));filter:brightness(.6)}
-  .s4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));filter:brightness(.88)}
+  .s2{transform:rotateY(90deg) translateZ(calc(var(--s)/2));filter:brightness(.8)}
+  .s3{transform:rotateY(180deg) translateZ(calc(var(--s)/2));filter:brightness(.68)}
+  .s4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2));filter:brightness(.92)}
   .floor,.inside,.top{left:0;width:100%;height:var(--s)}
-  .floor{top:calc(96% - var(--s)/2);transform:rotateX(90deg);background:#4a0614}
-  .inside{top:calc(94% - var(--s)/2);transform:rotateX(90deg);background:radial-gradient(circle,#fff8d8,#ffc247 38%,#7a3a10 72%)}
-  #shadow{left:-12%;width:124%;height:calc(var(--s)*1.24);top:calc(101% - var(--s)*.62);transform:rotateX(90deg);background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent)}
-
+  .floor{top:calc(96% - var(--s)/2);transform:rotateX(90deg);background:#6d3a4c}
+  .inside{top:calc(94% - var(--s)/2);transform:rotateX(90deg);background:radial-gradient(circle,#fff,#ffc4d4 40%,#a44a6c 75%)}
   #lid{inset:0}
-  .rim{left:-4%;top:14%;width:108%;height:17%;border-radius:4px;
+  .rim{left:-4%;top:14%;width:108%;height:17%;border-radius:3px;
     background:
-      linear-gradient(90deg,transparent 41.3%,#8a5a12 42%,#f6cd68 45.4%,#fff3c4 50%,#f0c257 54.6%,#8a5a12 58%,transparent 58.7%),
-      linear-gradient(180deg,#f0466a,#b81438 60%,#8d0a27);
-    box-shadow:0 3px 0 rgba(255,214,120,.55) inset,0 -2px 0 rgba(255,214,120,.5) inset}
+      linear-gradient(90deg,transparent 41.3%,#b6506f 42.3%,#f095ae 46%,#ffd0dc 50%,#ea829f 54.6%,#b6506f 57.7%,transparent 58.7%),
+      linear-gradient(180deg,#fff,#f6dde4 60%,#e3bcc8)}
   .r1{transform:translateZ(calc(var(--s)*.54))}
-  .r2{transform:rotateY(90deg) translateZ(calc(var(--s)*.54));filter:brightness(.74)}
-  .r3{transform:rotateY(180deg) translateZ(calc(var(--s)*.54));filter:brightness(.62)}
-  .r4{transform:rotateY(-90deg) translateZ(calc(var(--s)*.54));filter:brightness(.9)}
-  .top{left:-4%;width:108%;height:calc(var(--s)*1.08);top:calc(14% - var(--s)*.54);transform:rotateX(90deg);border-radius:4px;
+  .r2{transform:rotateY(90deg) translateZ(calc(var(--s)*.54));filter:brightness(.82)}
+  .r3{transform:rotateY(180deg) translateZ(calc(var(--s)*.54));filter:brightness(.7)}
+  .r4{transform:rotateY(-90deg) translateZ(calc(var(--s)*.54));filter:brightness(.94)}
+  .top{left:-4%;width:108%;height:calc(var(--s)*1.08);top:calc(14% - var(--s)*.54);transform:rotateX(90deg);border-radius:3px;
     background:
-      linear-gradient(90deg,transparent 41.3%,#a9721c 42%,#fbdb7e 46%,#fff3c4 50%,#f0c257 55%,#a9721c 58%,transparent 58.7%),
-      linear-gradient(0deg,transparent 41.3%,#a9721c 42%,#fbdb7e 46%,#fff3c4 50%,#f0c257 55%,#a9721c 58%,transparent 58.7%),
-      linear-gradient(135deg,#f2527a,#c0183d 55%,#93102c)}
-  /* nơ: hai mặt cắt chéo nhau cho có khối */
+      linear-gradient(90deg,transparent 41.3%,#c25c7a 42.3%,#f49ab2 46%,#ffd6e1 50%,#ea829f 55%,#c25c7a 57.7%,transparent 58.7%),
+      linear-gradient(0deg,transparent 41.3%,#c25c7a 42.3%,#f49ab2 46%,#ffd6e1 50%,#ea829f 55%,#c25c7a 57.7%,transparent 58.7%),
+      linear-gradient(135deg,#fff,#fbe9ee 55%,#efd2db)}
   .bow{left:0;top:calc(14% - var(--s)*.36);width:100%;height:calc(var(--s)*.36)}
   .b1{transform:rotateY(20deg)}
-  .b2{transform:rotateY(110deg)}
-  .b2{filter:brightness(.82)}
-  .bow span{bottom:0;width:36%;height:74%;border:calc(var(--s)*.07) solid #f3c55c;border-radius:60% 60% 8% 60%;
-    border-top-color:#ffe9a8;border-bottom-color:#c8902c;box-shadow:inset 0 0 8px rgba(110,66,0,.55),0 2px 6px rgba(0,0,0,.3)}
+  .b2{transform:rotateY(110deg);filter:brightness(.86)}
+  .bow span{bottom:0;width:36%;height:74%;border:calc(var(--s)*.07) solid #ee8fa9;border-radius:60% 60% 8% 60%;
+    border-top-color:#ffc6d5;border-bottom-color:#c4607f;box-shadow:inset 0 0 8px rgba(120,30,60,.45)}
   .bow span:first-child{right:50%;transform-origin:100% 100%;transform:rotate(14deg)}
   .bow span:last-of-type{left:50%;border-radius:60% 60% 60% 8%;transform-origin:0 100%;transform:rotate(-14deg)}
-  .knot{left:43%;bottom:-3%;width:14%;height:30%;border-radius:45%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e8b447 55%,#a9721c)}
+  .knot{left:43%;bottom:-3%;width:14%;height:30%;border-radius:45%;background:radial-gradient(circle at 35% 30%,#ffe3ea,#ee8fa9 55%,#b6506f)}
   #gift .b2 .knot{display:none}
 
-  #glow{position:absolute;left:50%;top:52%;width:150vmin;height:150vmin;margin:-75vmin;border-radius:50%;pointer-events:none;opacity:0;
-        background:radial-gradient(closest-side,rgba(255,248,216,.95),rgba(255,200,80,.45) 22%,transparent 68%)}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden;opacity:0;transition:opacity 1s}
-  iframe.on{visibility:visible;opacity:1;z-index:3}
+  #glow{position:absolute;left:50%;top:52%;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;pointer-events:none;opacity:0;
+        background:radial-gradient(closest-side,#fff,rgba(255,190,210,.6) 14%,rgba(255,110,160,.18) 36%,transparent 62%)}
+  #flash{position:absolute;inset:0;background:#fff0f4;opacity:0;pointer-events:none;z-index:3}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+  iframe.on{visibility:visible}
 </style>
 </head>
 <body>
 
-<iframe id="tree" title="Cây thông Noel" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<iframe id="tree" title="Christmas tree" allow="autoplay; fullscreen" allowfullscreen></iframe>
 
 <main id="stage">
-  <canvas id="snow" aria-hidden="true"></canvas>
-  <header class="text"><h1 id="title">Bạn có một món quà</h1></header>
-
+  <header class="text"><h1 id="title">&#8203;</h1></header>
   <div id="glow"></div>
-  <button id="gift" aria-label="Mở hộp quà">
+  <div id="ring"></div>
+  <button id="gift" aria-label="Open your gift">
     <div id="float"><div id="tilt">
-      <div id="shadow"></div>
       <div id="rotor">
         <div class="floor"></div><div class="inside"></div>
         <div class="side s1"></div><div class="side s2"></div><div class="side s3"></div><div class="side s4"></div>
@@ -108,99 +103,134 @@
       </div>
     </div></div>
   </button>
-
-  <footer class="text"><p id="hint" aria-live="polite">Chạm 3 lần để mở quà</p><div id="dots"><i></i><i></i><i></i></div></footer>
+  <footer class="text"><p id="hint">Tap to open ✨</p></footer>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="flash"></div>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 const hash = location.hash || '';
 const params = new URLSearchParams(hash.slice(1) || location.search);
-$('title').textContent = `${params.get('ten') || 'Quynh Nhu'} ơi, có quà nè`;
+$('title').append('A gift for you,', document.createElement('br'), params.get('ten') || 'Quynh Nhu'); $('title').firstChild.remove();
 
 /* Tải trước trang cây thông (đứng chờ) để chuyển cảnh liền mạch và phát được nhạc */
 const target = 'cay.html' + location.search + hash;
 const tree = $('tree');
 tree.src = 'cay.html?cho=1' + hash + (hash ? '' : params.toString() ? '#' + params : '');
 
-const wait = ms => new Promise(r => setTimeout(r, ms));
-const rotor = $('rotor'), lid = $('lid'), BASE = -34;
-let taps = 0, busy = false, ready = false;
-
-/* Mỗi cú chạm: hộp xoay như sắp bung ra. Cú thứ ba mới mở thật. */
-function spin(turns, ms, lift){
-  const s = $('gift').offsetWidth;
-  const anim = rotor.animate([
-    { transform:`translateY(0) rotateY(${BASE}deg) scale(1)` },
-    { transform:`translateY(${-s*lift}px) rotateY(${BASE + turns*180}deg) scale(1.1)`, offset:.5 },
-    { transform:`translateY(0) rotateY(${BASE + turns*360}deg) scale(1)` }
-  ], { duration:ms, easing:'cubic-bezier(.45,.05,.3,1)' });
-  return anim.finished;
-}
-async function tap(){
-  if(busy || taps >= 3) return;
-  busy = true; taps++;
-  // gọi ngay trong cú chạm thì điện thoại mới cho phát nhạc
-  try{ if(tree.contentWindow.moNhac){ tree.contentWindow.moNhac(); ready = true; } }catch(e){}
-  [...$('dots').children].forEach((d,i) => d.classList.toggle('on', i < taps));
-  const s = $('gift').offsetWidth;
-
-  if(taps < 3){
-    $('hint').textContent = taps === 1 ? 'Ồ, có gì đó bên trong… còn 2 lần' : 'Sắp mở rồi… thêm 1 lần nữa!';
-    lid.animate([{transform:'none'},{transform:`translateY(${-s*.09*taps}px) rotateZ(${taps*3}deg)`, offset:.55},{transform:`translateY(${-s*.02}px) rotateZ(-3deg)`, offset:.8},{transform:'none'}], {duration:700 + taps*200});
-    $('glow').animate([{opacity:0, transform:'scale(.2)'},{opacity:.3*taps, transform:'scale(.45)', offset:.55},{opacity:0, transform:'scale(.3)'}], {duration:700 + taps*200});
-    await spin(taps, 700 + taps*200, .12*taps);
-    busy = false;
-    return;
-  }
-
-  await spin(3, 1300, .3);
-  $('stage').classList.add('opening');
-  lid.animate([{transform:'none', opacity:1},{transform:`translate3d(${s*.7}px,${-s*1.5}px,0) rotateZ(52deg) rotateX(-40deg)`, opacity:0}], {duration:1100, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards'});
-  $('glow').animate([{opacity:0, transform:'scale(.1)'},{opacity:1, transform:'scale(1)'}], {duration:900, easing:'ease-out', fill:'forwards'});
-  burst();
-  await wait(1100);
-  if(!ready){ location.href = target; return; }   // mở trực tiếp từ file: chuyển trang thường
-  $('gift').style.opacity = 0; $('gift').style.transform = 'scale(.5)';
-  $('glow').animate([{opacity:1},{opacity:0}], {duration:900, fill:'forwards'});
-  tree.contentWindow.batDau(); tree.classList.add('on'); tree.focus();
-  await wait(1100); $('stage').classList.add('gone');
-}
-$('gift').onclick = tap;
-
-/* Tuyết rơi và pháo giấy */
-const cv = $('snow'), ctx = cv.getContext('2d');
-let W, H, flakes, bits = [], last = performance.now();
+/* ---------- Hạt sáng và sóng xung kích ---------- */
+const cv = $('fx'), ctx = cv.getContext('2d');
+const TAU = Math.PI*2, rnd = (a=1,b=0) => b + Math.random()*(a-b);
+const COLORS = ['#ffffff','#ffd6e2','#ff9bb8','#ff6f9c','#ffe6b0'];
+let W, H, cx, cy, parts = [], waves = [], dust = [], mode = 'idle', t0 = 0, last = performance.now();
 function size(){
-  const q = Math.min(devicePixelRatio||1, 2); W = innerWidth; H = innerHeight;
+  const q = Math.min(devicePixelRatio||1, 1.5); W = innerWidth; H = innerHeight; cx = W/2; cy = H*.52;
   cv.width = W*q; cv.height = H*q; ctx.setTransform(q,0,0,q,0,0);
-  flakes = Array.from({length: Math.min(240, W*H/4500|0)}, () => ({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.2+.4, v:18+Math.random()*40, p:Math.random()*7}));
+  dust = Array.from({length: Math.min(160, W*H/6000|0)}, () => ({x:rnd(W), y:rnd(H), r:rnd(1.3,.3), v:rnd(14,3), p:rnd(TAU)}));
 }
-function burst(){
-  for(let i=0;i<150;i++){
-    const a = -Math.PI/2 + (Math.random()-.5)*2.6, v = 120 + Math.random()*460;
-    bits.push({x:W/2, y:H*.49, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:.7+Math.random()*1.1, r:1+Math.random()*2.6, c:['#ffd36b','#fff6dc','#ff5a6e','#5fe09a'][i%4]});
+function spark(x, y, vx, vy, life, w){ parts.push({x,y,vx,vy,life,max:life,w,c:Math.random()*COLORS.length|0}); }
+function explode(power, n){
+  const unit = Math.max(W,H);
+  for(let i=0;i<n;i++){
+    const a = rnd(TAU), v = Math.pow(Math.random(), .6)*unit*power;
+    spark(cx, cy, Math.cos(a)*v, Math.sin(a)*v - rnd(unit*.12), rnd(2.1,.7), rnd(3.2,.8));
   }
+  waves.push({t:0, speed:unit*1.5, w:9}, {t:-.12, speed:unit*1.1, w:4}, {t:-.26, speed:unit*.8, w:2});
 }
+
 function frame(now){
   if($('stage').classList.contains('gone')) return;
   const dt = Math.min(.05, (now-last)/1000); last = now;
   ctx.clearRect(0,0,W,H);
-  ctx.fillStyle = '#eef6ff'; ctx.globalAlpha = .7;
-  for(const f of flakes){
-    f.y += f.v*dt; f.x += Math.sin(now/900+f.p)*12*dt;
-    if(f.y > H+4){ f.y = -4; f.x = Math.random()*W; }
-    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,7); ctx.fill();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = '#ffdbe4';
+  for(const d of dust){
+    d.y -= d.v*dt; if(d.y < -4) d.y = H+4;
+    ctx.globalAlpha = .2 + .5*Math.abs(Math.sin(now/700 + d.p));
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill();
   }
-  for(let i=bits.length;i--;){
-    const b = bits[i];
-    b.life -= dt; if(b.life<=0){ bits.splice(i,1); continue; }
-    b.vx *= .98; b.vy = b.vy*.98 + 260*dt; b.x += b.vx*dt; b.y += b.vy*dt;
-    ctx.globalAlpha = Math.min(1,b.life); ctx.fillStyle = b.c;
-    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill();
+  const since = (now - t0)/1000;
+
+  if(mode === 'charge'){                       // hạt sáng bị hút vào hộp trước khi nổ
+    for(let i=0;i<14;i++){
+      const a = rnd(TAU), r = rnd(Math.max(W,H)*.45, 80);
+      spark(cx + Math.cos(a)*r, cy + Math.sin(a)*r, -Math.cos(a)*r*2.6, -Math.sin(a)*r*2.6, .36, rnd(2.4,.8));
+    }
   }
+  if(mode === 'boom'){
+    // cột sáng xoáy quay quanh tâm
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(since*1.1);
+    const fade = Math.max(0, 1 - since/1.6), len = Math.max(W,H)*Math.min(1, since*3);
+    ctx.fillStyle = '#ffc2d4';
+    for(let i=0;i<22;i++){ ctx.rotate(TAU/22); ctx.globalAlpha = fade*(i%2 ? .3 : .16); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(len, -len*.035); ctx.lineTo(len, len*.035); ctx.fill(); }
+    ctx.restore();
+    // phun tiếp hai luồng xoắn ốc bay lên
+    if(since < 1.5) for(let i=0;i<20;i++){
+      const a = since*14 + (i%2)*Math.PI + rnd(.5), v = rnd(W*.55, W*.2);
+      spark(cx, cy, Math.cos(a)*v, Math.sin(a)*v*.35 - rnd(H*.55, H*.2), rnd(1.3,.5), rnd(2.8,.8));
+    }
+  }
+  // vệt tia lửa: vẽ gộp theo màu cho mượt
+  const drag = Math.pow(.14, dt);
+  const paths = COLORS.map(() => [new Path2D(), new Path2D()]);
+  for(let i=parts.length;i--;){
+    const p = parts[i];
+    if((p.life -= dt) <= 0){ parts[i] = parts[parts.length-1]; parts.pop(); continue; }
+    if(mode !== 'charge'){ p.vx *= drag; p.vy = p.vy*drag + 90*dt; }
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    const path = paths[p.c][p.w > 2 ? 1 : 0], tail = .035 + .02*p.w/3;
+    if(p.life/p.max > .2 || Math.random() < .5){ path.moveTo(p.x, p.y); path.lineTo(p.x - p.vx*tail - .5, p.y - p.vy*tail - .5); }
+  }
+  ctx.lineCap = 'round'; ctx.globalAlpha = .9;
+  paths.forEach(([thin,thick], i) => { ctx.strokeStyle = COLORS[i]; ctx.lineWidth = 1.4; ctx.stroke(thin); ctx.lineWidth = 3; ctx.stroke(thick); });
+  for(let i=waves.length;i--;){
+    const w = waves[i];
+    if((w.t += dt) < 0) continue;
+    const a = 1 - w.t/.85; if(a <= 0){ waves.splice(i,1); continue; }
+    ctx.globalAlpha = a; ctx.strokeStyle = '#ffd6e2'; ctx.lineWidth = w.w*a + .5;
+    ctx.beginPath(); ctx.arc(cx, cy, w.speed*(1 - Math.pow(1 - w.t/.85, 2))*.85, 0, TAU); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
   requestAnimationFrame(frame);
 }
+
+/* ---------- Một cú chạm: rung, hút sáng, rồi bùng nổ ---------- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let opened = false;
+async function open(){
+  if(opened) return; opened = true;
+  // gọi ngay trong cú chạm thì điện thoại mới cho phát nhạc
+  let ready = false;
+  try{ if(tree.contentWindow.moNhac){ tree.contentWindow.moNhac(); ready = true; } }catch(e){}
+  $('stage').classList.add('opening');
+  const s = $('gift').offsetWidth;
+
+  mode = 'charge'; t0 = performance.now();
+  const shake = [];
+  for(let i=0;i<=16;i++){ const k = i/16; shake.push({ transform:`translate(${(i%2?1:-1)*k*9}px,0) rotate(${(i%2?-1:1)*k*7}deg) scale(${1 + k*.25})` }); }
+  $('gift').animate(shake, {duration:750, fill:'forwards'});
+  $('glow').animate([{opacity:0, transform:'scale(.05)'},{opacity:.7, transform:'scale(.22)'}], {duration:750, fill:'forwards'});
+  await wait(750);
+
+  mode = 'boom'; t0 = performance.now(); parts.length = 0;
+  const big = W*H > 500000;
+  explode(1.5, big ? 2200 : 1400);
+  setTimeout(() => explode(.8, big ? 900 : 600), 300);
+  $('flash').animate([{opacity:0},{opacity:.95, offset:.08},{opacity:0}], {duration:700});
+  $('glow').animate([{opacity:1, transform:'scale(.2)'},{opacity:.9, transform:'scale(.9)', offset:.35},{opacity:.25, transform:'scale(1.15)'}], {duration:1700, fill:'forwards'});
+  $('stage').animate([0,1,2,3,4,5,6,7,8].map(i => ({ transform:`translate(${(i%2?1:-1)*(8-i)*2}px,${(i%3-1)*(8-i)*1.6}px)` })), {duration:550});
+  $('lid').animate([{transform:'none', opacity:1},{transform:`translate3d(${s*.8}px,${-s*3}px,0) rotateZ(200deg) rotateX(-160deg) scale(1.3)`, opacity:0}], {duration:900, easing:'cubic-bezier(.15,.8,.3,1)', fill:'forwards'});
+  $('gift').animate([{opacity:1, transform:'scale(1.45)'},{opacity:1, transform:'scale(1.1)', offset:.4},{opacity:0, transform:'scale(.3)'}], {duration:1500, fill:'forwards'});
+  await wait(1500);
+  if(!ready){ location.href = target; return; }   // mở trực tiếp từ file: chuyển trang thường
+  tree.contentWindow.batDau(); tree.classList.add('on'); tree.focus();
+  $('stage').classList.add('fade');
+  await wait(1200); $('stage').classList.add('gone');
+}
+$('stage').onclick = open;          // chạm đâu cũng mở, cho dễ
+$('gift').onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } };
+
 addEventListener('resize', size);
 size(); requestAnimationFrame(frame);
 </script>
