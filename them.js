@@ -187,30 +187,55 @@ function drawWish(dt){
 }
 const easeR = v => 1 - Math.pow(1-v, 3);
 
-/* ---------- Tên bằng sao ---------- */
+/* ---------- Tên bằng sao: thật lớn ở giữa màn hình, cây lùi vào nền ---------- */
 let words = null;
+const NAME_FONT = "'Pinyon Script', cursive";
+/* chữ liền nét phát sáng, vẽ sẵn một lần cho mượt */
+function glowLine(text, size){
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  g.font = `${size}px ${NAME_FONT}`;
+  const w = Math.ceil(g.measureText(text).width + size), h = Math.ceil(size*1.9);
+  c.width = w*DPR; c.height = h*DPR; g.scale(DPR, DPR);
+  g.font = `${size}px ${NAME_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.shadowColor = '#ffb347'; g.shadowBlur = size*.22*DPR; g.fillStyle = '#ffcf73'; g.fillText(text, w/2, h/2);
+  g.shadowColor = '#ffe6a8'; g.shadowBlur = size*.08*DPR;
+  const paint = g.createLinearGradient(0, h*.25, 0, h*.75);
+  paint.addColorStop(0, '#ffffff'); paint.addColorStop(.55, '#fff3cf'); paint.addColorStop(1, '#ffd36e');
+  g.fillStyle = paint; g.fillText(text, w/2, h/2);
+  g.lineWidth = Math.max(1, size/90); g.strokeStyle = paint; g.strokeText(text, w/2, h/2);   // đậm nét mảnh
+  return { c, w, h };
+}
 function showName(done){
-  const name = (toName || 'You').normalize('NFC');
-  let pts;
-  if(land){                                          // cột chữ bên phải, không đè lên cây
-    const words = name.split(' '), lines = words.length > 3 ? [name] : words;
-    const size = Math.min(150, W*.13, H*.17), gap = size*1.05;
-    pts = lines.flatMap((w,i) => textPoints(w, W*.825, H*.47 + (i - (lines.length-1)/2)*gap, W*.27, size, 3).pts);
-  } else pts = textPoints(name, W/2, H*.19, W*.86, Math.min(150, W*.2, H*.16)).pts;
+  const name = (toName || 'You').normalize('NFC'), parts = name.split(' ');
+  const lines = W/H < 1.5 && parts.length > 1 && parts.length < 4 ? parts : [name];       // màn hẹp thì mỗi chữ một dòng
+  const maxW = W*.86;
+  let size = Math.min(W*(lines.length > 1 ? .36 : .2), H*(lines.length > 1 ? .2 : .3));
+  const probe = document.createElement('canvas').getContext('2d'); probe.font = `${size}px ${NAME_FONT}`;
+  size *= Math.min(1, maxW / Math.max(...lines.map(l => probe.measureText(l).width)));
+  const gap = size*.95, rows = lines.map((text,i) => ({ text, y: H*.46 + (i - (lines.length-1)/2)*gap }));
+  const list = rows.flatMap(r => textPoints(r.text, W/2, r.y, maxW*1.1, size, Math.max(4, Math.round(size/26))).pts)
+    .map(([x,y]) => ({ x, y, sx:rnd(W), sy:rnd(H), d:rnd(.8) }));
   $('msg').classList.add('an');
-  words = { t:0, done, list: pts.map(([x,y]) => ({ x, y, sx:rnd(W), sy:rnd(-H*.1, H*.6), d:rnd(.8) })) };
+  words = { t:0, done, list, rows: rows.map(r => ({ ...r, img: glowLine(r.text, size) })) };
 }
 function drawName(dt){
   if(!words) return;
-  const t = words.t += dt;
+  const t = words.t += dt, out = smooth(7, 8.4, t);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = .8*smooth(0, 1.2, t)*(1-out); ctx.fillStyle = '#0a0612'; ctx.fillRect(0,0,W,H);
+  // chữ liền nét hiện ra khi các vì sao đã xếp xong
+  ctx.globalAlpha = smooth(1.5, 2.9, t)*(1-out);
+  const grow = 1 + .03*smooth(1.5, 7, t);
+  for(const r of words.rows){ const w = r.img.w*grow, h = r.img.h*grow; ctx.drawImage(r.img.c, W/2 - w/2, r.y - h/2, w, h); }
   ctx.globalCompositeOperation = 'lighter';
-  for(const q of words.list){
-    const k = smooth(q.d, q.d+1.8, t), out = smooth(5.8 + q.d*.5, 7 + q.d*.5, t);
-    const x = q.sx + (q.x - q.sx)*k + out*(q.sx - q.x)*.15, y = q.sy + (q.y - q.sy)*k - out*40;
-    dot(SP.white, x, y, 7 + 2*Math.sin(t*6 + q.d*40), 1-out);
-    if(k > .9) dot(SP.pink, x, y, 11, (1-out)*.35);
-  }
-  if(t > 7.6){ const done = words.done; words = null; $('msg').classList.remove('an'); done(); }
+  const settle = smooth(2.2, 3.4, t);
+  words.list.forEach((q,i) => {
+    const k = smooth(q.d, q.d + 1.8, t);
+    const x = q.sx + (q.x - q.sx)*k, y = q.sy + (q.y - q.sy)*k - out*60*q.d;
+    const tw = Math.pow(.5 + .5*Math.sin(t*5 + i*1.7), 8);                 // lấp lánh rải rác trên chữ
+    dot(SP.white, x, y, 8 + 9*tw*settle, (1 - settle*.85 + tw*settle*.8)*(1-out));
+  });
+  if(t > 8.5){ const done = words.done; words = null; $('msg').classList.remove('an'); done(); }
 }
 
 /* ---------- Silent Night (nhạc đã thuộc về công chúng): 10 nốt đầu dành cho 10 bông tuyết ---------- */
