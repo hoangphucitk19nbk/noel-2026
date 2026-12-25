@@ -119,7 +119,7 @@ function textPoints(text, cx, cy, maxW, size, step, font="'Pinyon Script', cursi
   return { pts, w, size };
 }
 
-/* ---------- Điều ước: chữ hội tụ, toả sáng, cuộn thành lốc xoáy rồi bay lên thành sao ---------- */
+/* ---------- Điều ước: chữ hội tụ, tan thành bụi sáng bay đến ông già Noel, rồi hoá thành sao ---------- */
 let wish = null, wishStars = [], round = 0;
 document.fonts.load("150px 'Pinyon Script'", toName || 'You');
 async function sendWish(text, done){
@@ -129,8 +129,8 @@ async function sendWish(text, done){
   try{ await document.fonts.load("500 80px 'Dancing Script'", text); }catch(e){}
   if(now !== round) return;                                     // đã bấm vẽ lại trong lúc chờ
   text = text.replace(/\s+/g, ' ');
-  const cy = H*.46, maxW = Math.min(W*.9, 900), face = "'Dancing Script', cursive";
-  const size = text.length <= 20 ? Math.min(72, H*.09) : Math.max(28, Math.min(52, W*.095, H*.065));
+  const cy = H*.56, maxW = Math.min(W*.9, 900), face = "'Dancing Script', cursive";
+  const size = text.length <= 20 ? Math.min(64, H*.08) : Math.max(26, Math.min(46, W*.085, H*.055));
   const probe = document.createElement('canvas').getContext('2d'); probe.font = `500 ${size}px ${face}`;
   const lines = [''];
   for(const word of text.split(' ')){
@@ -146,28 +146,77 @@ async function sendWish(text, done){
     list.push({ x, y, sx: x + Math.cos(a)*d, sy: y + Math.sin(a)*d, u: (x - (W/2 - width/2))/width, r: Math.random(),
                 img: [SP.pink, SP.white, SP.white, SP.deep][Math.random()*4|0] });
   }
-  wish = { t:0, list, cy, star:{ x: W*(.18 + Math.random()*.2), y: H*.14 }, done, boom:false,
-           z: Math.max(.55, Math.min(1, size/64)), hold: Math.min(3.5, Math.max(0, text.length - 20)*.035) };
+  const sw = Math.min(W*.66, H*.34, 330), sy = H*.25;                 // cỡ và chỗ đứng của ông già Noel
+  const k = sw/240, at = (x,y) => [W/2 + (x - 120)*k, sy + (y - 130)*k];
+  wish = { t:0, list, star:{ x: W*(.18 + Math.random()*.2), y: H*.12 }, done, boom:false, got:false,
+           z: Math.max(.55, Math.min(1, size/60)), hold: Math.min(3, Math.max(0, text.length - 20)*.03),
+           k, at, letter: at(120, 206), santa: santaPoints().map(([x,y,c]) => {
+             const [px,py] = at(x,y);
+             return { x:px, y:py, c, r:Math.random(), d: (y/260)*.5 + Math.random()*.5 };
+           }) };
   $('msg').classList.add('an');
 }
-// vị trí một hạt ở thời điểm t (hàm thuần, gọi lùi thời gian để vẽ đuôi)
+
+/* ông già Noel vẽ bằng mảng màu, sau đó đổi thành các hạt sáng cùng kiểu với cây thông */
+const SANTA = { r:'#ff3b46', w:'#fff1dc', f:'#ffc39a', p:'#ff7f8e', g:'#3fd47a', y:'#ffc94a' };
+let santaImg = null, santaData = null;
+function santaPoints(){
+  if(santaData) return santaData;
+  const c = document.createElement('canvas'); c.width = 240; c.height = 260;
+  const g = c.getContext('2d', { willReadFrequently:true });
+  const fill = (color, draw) => { g.fillStyle = SANTA[color]; g.beginPath(); draw(); g.fill(); };
+  const oval = (x,y,rx,ry,a=0) => g.ellipse(x,y,rx,ry,a,0,7);
+  const cut = (width, draw) => { g.save(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = width; g.lineCap = 'round'; g.beginPath(); draw(); g.stroke(); g.restore(); };
+  // thân áo đỏ
+  fill('r', () => { g.moveTo(72,150); g.bezierCurveTo(40,180,34,225,44,252); g.lineTo(196,252); g.bezierCurveTo(206,225,200,180,168,150); });
+  fill('w', () => g.rect(40,240,160,16));
+  // mũ
+  fill('r', () => { g.moveTo(72,66); g.bezierCurveTo(78,14,142,0,178,30); g.bezierCurveTo(196,46,204,66,204,84); g.lineTo(186,84); g.bezierCurveTo(182,66,170,54,164,52); g.lineTo(170,68); });
+  fill('w', () => oval(197,94,15,15));
+  // mặt
+  fill('f', () => oval(120,94,44,34));
+  fill('w', () => g.rect(64,57,112,20));
+  // râu
+  [[78,116,18],[92,138,24],[120,152,30],[148,138,24],[162,116,18],[104,122,22],[136,122,22],[120,170,18]].forEach(([x,y,r]) => fill('w', () => oval(x,y,r,r)));
+  fill('w', () => { oval(103,112,22,11,-.25); oval(137,112,22,11,.25); });
+  cut(5, () => { g.moveTo(84,124); g.quadraticCurveTo(102,132,120,116); g.quadraticCurveTo(138,132,156,124); });   // viền ria
+  cut(5, () => { g.moveTo(91,92); g.quadraticCurveTo(100,83,109,92); });                                             // mắt cười
+  cut(5, () => { g.moveTo(131,92); g.quadraticCurveTo(140,83,149,92); });
+  fill('p', () => { oval(86,101,9,6); }); fill('p', () => oval(154,101,9,6)); fill('r', () => oval(120,104,9,8));
+  // hai tay đưa ra đỡ lá thư
+  cut(8, () => { g.moveTo(66,160); g.quadraticCurveTo(46,212,84,226); g.moveTo(174,160); g.quadraticCurveTo(194,212,156,226); });
+  fill('r', () => { oval(62,192,17,36,.35); }); fill('r', () => oval(178,192,17,36,-.35));
+  fill('y', () => g.rect(84,182,72,48));
+  cut(4, () => { g.moveTo(86,185); g.lineTo(120,210); g.lineTo(154,185); });
+  fill('r', () => oval(120,212,8,8));
+  fill('g', () => oval(78,218,15,13)); fill('g', () => oval(162,218,15,13));
+  fill('w', () => oval(72,205,13,8,.6)); fill('w', () => oval(168,205,13,8,-.6));
+
+  const d = g.getImageData(0,0,240,260).data, keys = Object.keys(SANTA);
+  const rgb = keys.map(key => [1,3,5].map(i => parseInt(SANTA[key].slice(i,i+2),16)));
+  santaData = [];
+  for(let y=2;y<260;y+=4) for(let x=2 + (y/4&1)*2;x<240;x+=4){
+    const i = (y*240+x)*4;
+    if(d[i+3] < 160) continue;
+    let best = 0, dist = 1e9;
+    rgb.forEach((v,j) => { const e = (v[0]-d[i])**2 + (v[1]-d[i+1])**2 + (v[2]-d[i+2])**2; if(e < dist){ dist = e; best = j; } });
+    santaData.push([x + Math.random()*1.6 - .8, y + Math.random()*1.6 - .8, keys[best]]);
+  }
+  santaImg = Object.fromEntries(keys.map(key => [key, sprite(SANTA[key])]));
+  return santaData;
+}
+
+// vị trí một hạt chữ ở thời điểm t (hàm thuần, gọi lùi thời gian để vẽ đuôi)
 function wishPos(q, t){
-  const g = smooth(q.r*.5, 1.3 + q.r*.5, t);                   // 1) bay xoáy vào thành chữ
-  const swirl = (1-g)*(1-g)*3;
-  const dx = q.sx - q.x, dy = q.sy - q.y;
-  let x = q.x + (dx*Math.cos(swirl) - dy*Math.sin(swirl))*(1-g);
-  let y = q.y + (dx*Math.sin(swirl) + dy*Math.cos(swirl))*(1-g) + Math.sin(t*3 + q.u*9)*3*g;
-  const start = 2.9 + wish.hold + q.u*1.1 + q.r*.25;                       // 2) tan từ trái sang phải
+  const g = smooth(q.r*.6, 1.6 + q.r*.6, t);                               // 1) nhẹ nhàng tụ thành chữ
+  let x = q.x + (q.sx - q.x)*(1-g)*.35, y = q.y + (1-g)*(40 + q.r*60) + Math.sin(t*2 + q.u*7)*2.5*g;
+  const start = 3 + wish.hold + q.u*1.1 + q.r*.35;                         // 2) tan dần, trôi thành dải về lá thư
   const k = smooth(start, start + 2.1, t);
   if(k > 0){
-    const e = k*k, s = wish.star;
-    const cx = W/2 + (s.x - W/2)*e + Math.sin(k*Math.PI)*W*.22;
-    const cy = wish.cy + (s.y - wish.cy)*e - Math.sin(k*Math.PI)*H*.06;
-    const R = Math.min(W*.4, 220)*Math.sin(Math.PI*Math.min(1,k*1.05))*(.35 + .65*q.r);
-    const ang = k*11 + q.r*TAU + t*2;
-    const m = smooth(0, .35, k);
-    x += (cx + Math.cos(ang)*R - x)*m;
-    y += (cy + Math.sin(ang)*R*.38 - y)*m;
+    const [lx,ly] = wish.letter, m = 1 - k;
+    const cx = W/2 + Math.sin(q.u*5 + .8)*W*.3, cy = (y + ly)/2 - H*.03;
+    x = m*m*x + 2*m*k*cx + k*k*(lx + (q.r - .5)*18) + Math.sin(k*9 + q.r*TAU)*10*Math.sin(Math.PI*k);
+    y = m*m*y + 2*m*k*cy + k*k*(ly + (q.r - .5)*10);
   }
   return { x, y, g, k };
 }
@@ -178,29 +227,57 @@ function drawWish(dt){
     dot(SP.pink, s.x, s.y, 38*p, .9); dot(SP.white, s.x, s.y, 15*p);
   }
   if(!wish) return;
-  const t = wish.t += dt;
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .6*smooth(0,.8,t)*(1-smooth(5.6 + wish.hold, 6.8 + wish.hold, t));
-  ctx.fillStyle = '#02060a'; ctx.fillRect(0,0,W,H);
+  const t = wish.t += dt, h = wish.hold, z = wish.k;
+  const got = 6.4 + h, leave = 9.2 + h;                                    // lúc nhận xong thư, lúc chào đi
+  const out = smooth(leave, leave + 1.5, t);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .78*smooth(0,1,t)*(1 - smooth(leave + .6, leave + 2, t));
+  ctx.fillStyle = '#07040d'; ctx.fillRect(0,0,W,H);
   ctx.globalCompositeOperation = 'lighter';
+
+  // ông già Noel hiện dần từ bụi sáng, khẽ nhấp nhô, rồi tan lên trời
+  const bob = Math.sin(t*1.8)*4*z;
+  for(const q of wish.santa){
+    const g = smooth(1.2 + q.d, 2.6 + q.d, t);
+    if(g <= 0) continue;
+    const px = q.x + Math.sin(q.r*TAU + t)*(1-g)*60 + out*(q.r - .5)*120;
+    const py = q.y + bob + (1-g)*(50 + q.r*70) - out*out*(90 + q.r*160);
+    dot(santaImg[q.c], px, py, (8.4 + Math.sin(t*3 + q.r*40)*1.3)*z, g*(1-out)*(q.c === 'w' ? .72 : .95));
+  }
+  // dải ruy băng vàng quấn quanh, giống trên cây thông
+  const show = smooth(2.2, 3.6, t)*(1-out);
+  for(let i=0;i<110;i++){
+    const u = i/110, a = u*TAU*2.2 - t*1.3, [x,y] = wish.at(120 + Math.cos(a)*(70 + u*62), 30 + u*225 + Math.sin(a)*20);
+    dot(SP.pink, x, y + bob, (3 + 4*Math.max(0, Math.sin(a)))*z, show*(.3 + .5*Math.max(0, Math.sin(a))));
+  }
+
   for(const q of wish.list){
     const now = wishPos(q, t);
     if(now.k >= 1) continue;
-    const a = smooth(0, .5, t - q.r*.4), shine = 1 + 1.3*Math.exp(-Math.pow((q.u - (t-1.7)*1.1)*9, 2));   // vệt sáng lướt qua chữ
-    if(now.g < .98 || now.k > .02) for(let j=1;j<=3;j++){ const p = wishPos(q, t - j*.05); dot(q.img, p.x, p.y, (7 - j*1.4)*wish.z, a*(.4 - j*.1)); }
-    dot(q.img, now.x, now.y, (5.5 + 2.5*q.r)*wish.z*shine*(1 - .45*smooth(0,.35,now.k)), a*(1 - smooth(.9,1,now.k)));
+    const a = smooth(0, .8, t - q.r*.6), shine = 1 + .9*Math.exp(-Math.pow((q.u - (t-2)*.9)*7, 2));   // vệt sáng lướt qua chữ
+    if(now.k > .02) for(let j=1;j<=3;j++){ const p = wishPos(q, t - j*.07); dot(SP.pink, p.x, p.y, (6.5 - j*1.3)*wish.z, a*(.3 - j*.08)); }
+    dot(now.k > .25 ? SP.pink : q.img, now.x, now.y, (5.2 + 2.4*q.r)*wish.z*shine*(1 - .4*now.k), a*(1 - smooth(.85,1,now.k)));
   }
-  if(t > 6.2 + wish.hold && !wish.boom){
-    wish.boom = true; const s = wish.star;
-    wishStars.push(s); burst(s.x, s.y, 130, 260);
+
+  // lá thư sáng dần khi bụi sáng bay vào, rồi theo nhau bay lên thành một ngôi sao
+  const [lx,ly0] = wish.letter, fill = smooth(4.2 + h, got, t), ly = ly0 + bob;
+  if(!wish.got && t > got){ wish.got = true; burst(lx, ly, 60, 140); }
+  const fly = smooth(leave, leave + 1.6, t), e = fly*fly*(3 - 2*fly);
+  const fx = lx + (wish.star.x - lx)*e + Math.sin(e*Math.PI)*W*.18, fy = ly + (wish.star.y - ly)*e;
+  const flash = Math.exp(-Math.pow((t - got)*2.2, 2));
+  if(fill > 0 && !wish.boom) dot(SP.white, fx, fy, (20 + 34*fill + 70*flash)*z*(1 - .5*e), .25 + .45*flash + .3*fly);
+  if(fly > 0 && !wish.boom && Math.random() < .7) burst(fx, fy, 1, 30);
+  if(t > leave + 1.6 && !wish.boom){ wish.boom = true; wishStars.push(wish.star); burst(wish.star.x, wish.star.y, 60, 150); }
+
+  const say = smooth(got + .2, got + 1.2, t)*(1-out);
+  if(say > 0){
+    const [, by] = wish.at(120, 292), size = Math.max(24, Math.min(38, W*.072));
+    ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = say;
+    ctx.font = `600 ${size}px 'Dancing Script', cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#ffc94a'; ctx.shadowBlur = 16; ctx.fillStyle = '#ffeec2';
+    ctx.fillText('Santa got your wish ✨', W/2, by + bob + (1-say)*14);
+    ctx.restore();
   }
-  if(wish.boom){
-    const b = (t - 6.2 - wish.hold)/1.2;
-    if(b < 1){
-      ctx.strokeStyle = '#ffe9a8';
-      for(const [r,w] of [[220,3],[130,1.5]]){ ctx.globalAlpha = (1-b)*.8; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(wish.star.x, wish.star.y, easeR(b)*r, 0, TAU); ctx.stroke(); }
-    }
-  }
-  if(t > 7.8 + wish.hold){ const done = wish.done; wish = null; $('msg').classList.remove('an'); done(); }
+  if(t > leave + 2.4){ const done = wish.done; wish = null; $('msg').classList.remove('an'); done(); }
 }
 const easeR = v => 1 - Math.pow(1-v, 3);
 
