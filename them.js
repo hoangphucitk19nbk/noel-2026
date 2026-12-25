@@ -204,9 +204,101 @@ function drawName(dt){
   if(t > 7.6){ const done = words.done; words = null; $('msg').classList.remove('an'); done(); }
 }
 
+/* ---------- Silent Night (nhạc đã thuộc về công chúng): 10 nốt đầu dành cho 10 bông tuyết ---------- */
+const PITCH = { C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392, A4:440, B4:493.88, C5:523.25, D5:587.33 };
+const SONG = ('G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 ' +
+              'C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:4').split(' ').map(n => [PITCH[n.slice(0,2)], parseFloat(n.slice(3))]);
+const BEAT = .46;
+let glyphs = [];
+const glyph = (x,y) => glyphs.push({ x, y, t:0, vx:rnd(40,-40), c:'♪♫♩'[Math.random()*3|0], s:rnd(34,22) });
+function drawGlyphs(dt){
+  ctx.globalCompositeOperation = 'source-over'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for(let i=glyphs.length;i--;){
+    const n = glyphs[i];
+    if((n.t += dt) > 2.4){ glyphs.splice(i,1); continue; }
+    ctx.globalAlpha = smooth(0,.2,n.t)*(1 - smooth(1.4,2.4,n.t));
+    ctx.font = `${n.s}px serif`; ctx.fillStyle = '#ffe3a8';
+    ctx.fillText(n.c, n.x + n.vx*n.t + Math.sin(n.t*4)*8, n.y - 70*n.t);
+  }
+}
+
+/* ---------- Cây violin bằng ánh sáng ---------- */
+function sample(draw, step){
+  const c = document.createElement('canvas'); c.width = 200; c.height = 420;
+  const g = c.getContext('2d'); g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round'; draw(g);
+  const data = g.getImageData(0,0,200,420).data, pts = [];
+  for(let y=0;y<420;y+=step) for(let x=0;x<200;x+=step) if(data[(y*200+x)*4+3] > 90) pts.push([x,y]);
+  return pts;
+}
+const body = new Path2D('M100 160C135 158 158 178 152 205C149 222 132 226 134 242C136 258 140 262 150 272C178 296 178 352 150 372C130 390 112 392 100 392C88 392 70 390 50 372C22 352 22 296 50 272C60 262 64 258 66 242C68 226 51 222 48 205C42 178 65 158 100 160Z');
+const SHAPE = () => [
+  { img:SP.pink,  size:8.5, a:1,   pts: sample(g => { g.lineWidth = 3.5; g.stroke(body);                                             // viền thân
+      g.stroke(new Path2D('M93 160V56M107 160V56M94 160L91 248H109L106 160'));                                                       // cần đàn
+      g.stroke(new Path2D('M93 56C82 46 84 24 100 24C116 24 118 44 104 46C94 47 92 34 102 34'));                                      // đầu cuộn
+      g.stroke(new Path2D('M93 62H78M107 62H122M93 78H78M107 78H122')); }, 4) },
+  { img:SP.white, size:6.5, a:.95, pts: sample(g => { g.lineWidth = 2;
+      g.stroke(new Path2D('M95.5 58L94 322M98.5 58V322M101.5 58V322M104.5 58L106 322'));                                             // bốn dây
+      g.lineWidth = 3.5; g.stroke(new Path2D('M82 300Q100 290 118 300'));                                                            // ngựa đàn
+      g.stroke(new Path2D('M78 262C66 270 80 292 72 306C68 314 62 310 66 304M122 262C134 270 120 292 128 306C132 314 138 310 134 304')); // hai lỗ f
+      g.stroke(new Path2D('M91 322H109L105 372H95Z')); }, 4) },
+  { img:SP.pink,  size:6,   a:.3,  pts: sample(g => g.fill(body), 8) }                                                                // mặt đàn
+];
+
+let viol = null;
+function playViolin(done){
+  const list = [];
+  for(const part of SHAPE()) for(const [x,y] of part.pts)
+    list.push({ x, y, img:part.img, size:part.size, a:part.a, sx:rnd(W), sy:rnd(H*.9, -40), d:rnd(.9) });
+  const file = $('violinFile');
+  viol = { t:0, list, done, i:-1, next:2.4, len:BEAT, from:2.4, file: file.getAttribute('src') ? file : null, end:0 };
+  viol.end = 2.4 + SONG.reduce((sum,n) => sum + n[1], 0)*BEAT + .4;
+  $('msg').classList.add('an');
+}
+function drawViolin(dt){
+  if(!viol) return;
+  const v = viol, t = v.t += dt;
+  const k = Math.min(H*.68/400, W*.9/330), ang = -.42, co = Math.cos(ang), si = Math.sin(ang);
+  const at = (x,y) => [W/2 + ((x-100)*co - (y-230)*si)*k, H*.5 + ((x-100)*si + (y-230)*co)*k];
+  const out = smooth(v.end, v.end + 2, t), z = Math.max(.65, Math.min(1.3, k));
+
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .66*smooth(0,1.2,t)*(1-out);
+  ctx.fillStyle = '#0a0612'; ctx.fillRect(0,0,W,H);
+
+  // nốt nhạc: tới lượt nào thì kéo nốt đó
+  if(t >= v.next && v.i < SONG.length - 1){
+    const [freq, beats] = SONG[++v.i];
+    v.from = v.next; v.len = beats*BEAT; v.next += v.len;
+    if(v.i === 0){ toast('Silent Night 🎻', 5000); if(v.file){ v.file.currentTime = 0; v.file.play().catch(() => {}); } }
+    if(!v.file) violinNote(freq, v.len);
+    const [bx,by] = at(100, 290); glyph(bx, by); burst(bx, by, 7, 90);
+  }
+
+  ctx.globalCompositeOperation = 'lighter';
+  for(const q of v.list){
+    const g = smooth(q.d, q.d + 1.4, t), [x,y] = at(q.x, q.y);
+    const px = q.sx + (x - q.sx)*g + out*(q.sx - x)*.25, py = q.sy + (y - q.sy)*g - out*(80 + q.d*120);
+    dot(q.img, px, py, q.size*z*(1 + .18*Math.sin(t*3 + q.d*30)), q.a*smooth(0,.5,t - q.d*.3)*(1-out));
+  }
+  // cây vĩ kéo qua lại, mỗi nốt đổi chiều một lần
+  const playing = v.i >= 0, p = playing ? Math.min(1, (t - v.from)/v.len) : .5;
+  const off = playing ? (v.i % 2 ? 1 : -1)*(p*2 - 1)*52 : -52, show = smooth(1.6, 2.4, t)*(1-out);
+  for(let x=-132;x<=132;x+=5){
+    const [hx,hy] = at(100 + x + off, 284), [wx,wy] = at(100 + x + off, 272 - Math.cos(x/132*Math.PI/2)*5);
+    dot(SP.white, hx, hy, 6*z, show); dot(SP.pink, wx, wy, 7.5*z, show*.9);
+  }
+  for(let y=270;y<=286;y+=4){ const [fx,fy] = at(232 + off, y); dot(SP.pink, fx, fy, 9*z, show); }
+
+  if(t > v.end + 2.1){ const done = v.done; endViolin(); done(); }
+}
+function endViolin(){
+  if(!viol) return;
+  if(viol.file) viol.file.pause();
+  viol = null; $('msg').classList.remove('an'); holdMusic(false);
+}
+
 /* ---------- Nhặt 10 bông tuyết: tuyết rơi xuống và nằm lại, chạm hoặc vuốt để nhặt ---------- */
 let game = null, pressing = false;
-function startGame(done){ game = { got:0, next:0, flakes:[], flying:[], done }; $('msg').classList.add('an'); $('hud').style.display = 'block'; }
+function startGame(done){ game = { got:0, next:0, flakes:[], flying:[], done }; $('msg').classList.add('an'); $('hud').style.display = 'block'; holdMusic(true); }
 function endGame(){ game = null; $('hud').style.display = 'none'; $('msg').classList.remove('an'); }
 function pick(x,y){
   if(!game) return;
@@ -215,7 +307,8 @@ function pick(x,y){
     if(Math.hypot(x-f.x, y-f.y) > f.r + 28) continue;
     game.flakes.splice(i,1); game.got++;
     game.flying.push({ x:f.x, y:f.y, r:f.r, a:f.a, k:0 });
-    burst(f.x, f.y, 16, 130);
+    burst(f.x, f.y, 16, 130); glyph(f.x, f.y);
+    if(game.got <= 10) violinNote(SONG[game.got - 1][0], .65);   // mỗi bông một nốt
   }
 }
 function flake(x,y,r,a){
@@ -245,8 +338,8 @@ function drawGame(dt){
     flake(f.x + (goal.x-f.x)*e, f.y + (goal.y-f.y)*e, f.r*(1 - .65*k), f.a + k*6);
     if(k >= 1) game.flying.splice(i,1);
   }
-  $('hud').textContent = `❄️ Tap or swipe the snowflakes: ${Math.min(10, game.got)}/10`;
-  if(game.got >= 10 && !game.flying.length){ const done = game.done; endGame(); fireworks(5); done(); }
+  $('hud').textContent = `❄️ Catch a flake, hear a note: ${Math.min(10, game.got)}/10`;
+  if(game.got >= 10 && !game.flying.length){ const done = game.done; endGame(); playViolin(done); }
 }
 
 /* ---------- Pháo hoa ---------- */
@@ -264,7 +357,7 @@ const stepWish = () => arrow(1, 'Make a wish', () => {
   onWish = text => sendWish(text, () => after(1.2, stepName));
 });
 const stepName = () => arrow(2, 'Look up', () => showName(() => after(.6, stepGame)));
-const stepGame = () => arrow(3, 'Catch the snow', () => startGame(() => after(1.6, stepGift)));
+const stepGame = () => arrow(3, 'Catch the snow', () => startGame(() => { fireworks(5); after(1.6, stepGift); }));
 const stepGift = () => arrow(4, 'Open your surprise', () => {
   const g = GIFTS[Math.random()*3|0];
   surprise.querySelector('h3').textContent = `${g.icon} ${g.title}`; surprise.querySelector('p').textContent = g.text;
@@ -323,13 +416,14 @@ cv.addEventListener('pointercancel', () => { drag = null; pressing = false; });
 window.veThem = dt => {
   if(!drag){ spin += vel*dt; vel *= Math.exp(-2.5*dt); }
   if(gl) gl.uniform1f(U.uSpin, spin);
-  drawWish(dt); drawName(dt); drawGame(dt);
+  drawWish(dt); drawName(dt); drawGame(dt); drawViolin(dt); drawGlyphs(dt);
   for(let i=queue.length;i--;) if(T >= queue[i].at){ const [job] = queue.splice(i,1); job.fn(); }
   if(!started && T >= AT.write + 15){ started = true; stepWish(); }   // đợi lời chúc viết xong
 };
 window.xoaThem = () => {
   round++; onNext = onWish = null; input.blur(); for(const el of [next, bar, surprise]) el.classList.remove('show');
   if(game) endGame();
+  endViolin(); holdMusic(false); glyphs = [];
   queue = []; wish = words = null; wishStars = []; spin = vel = 0; started = false;
   $('msg').classList.remove('an'); $('finale').classList.remove('show');
 };

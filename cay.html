@@ -95,6 +95,8 @@
 
 <!-- MUỐN DÙNG NHẠC MP3 RIÊNG: dán link vào src, ví dụ src="nhac.mp3". Để trống thì dùng nhạc hộp tự phát. -->
 <audio id="bgm" src="" loop preload="auto"></audio>
+<!-- CÓ BẢN THU VIOLIN RIÊNG: dán link vào src, ví dụ src="violin.mp3". Nó thay cho đoạn đàn sau khi nhặt đủ 10 bông tuyết. -->
+<audio id="violinFile" src="" preload="auto"></audio>
 
 <script>
 /* ====== SỬA LỜI CHÚC Ở ĐÂY ====== */
@@ -438,14 +440,46 @@ function bell(freq, at, vol){
     o.connect(g).connect(master); o.start(at); o.stop(at+1.4);
   });
 }
-function startSynth(){
+function ensureAudio(){
   if(!ac){
     ac = new (window.AudioContext||window.webkitAudioContext)();
     master = ac.createGain(); master.gain.value = .5;
     const delay = ac.createDelay(), fb = ac.createGain();
     delay.delayTime.value = .24; fb.gain.value = .25;
-    master.connect(ac.destination); master.connect(delay); delay.connect(fb).connect(delay); delay.connect(ac.destination);
+    const limit = ac.createDynamicsCompressor();           // chặn rè khi nhiều nốt chồng lên nhau
+    limit.threshold.value = -8; limit.ratio.value = 12; limit.connect(ac.destination);
+    master.connect(limit); master.connect(delay); delay.connect(fb).connect(delay); delay.connect(limit);
   }
+}
+/* một nốt violin: hai sóng răng cưa lệch nhẹ, có rung ngón và hộp cộng hưởng */
+let lastNote = 0;
+function violinNote(freq, dur){
+  if(muted) return;                                   // bạn ấy đã tắt nhạc thì giữ yên lặng
+  ensureAudio(); ac.resume();
+  const t = Math.max(ac.currentTime + .02, lastNote + .18), end = t + dur + .22, out = ac.createGain();   // nhặt nhiều bông một lúc thì nốt vẫn vang lần lượt
+  lastNote = t;
+  const filter = (type, f, q, gain) => { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = gain; return n; };
+  const low = filter('lowpass', Math.min(5200, freq*7), .7, 0), body = filter('peaking', 450, 1.2, 6), air = filter('peaking', 2600, 1.5, 5);
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(.17, t + .12);
+  out.gain.linearRampToValueAtTime(.12, t + Math.max(.14, dur*.75)); out.gain.linearRampToValueAtTime(0, end - .02);
+  const vib = ac.createOscillator(), depth = ac.createGain();
+  vib.frequency.value = 5.6; depth.gain.setValueAtTime(0, t); depth.gain.linearRampToValueAtTime(freq*.007, t + Math.min(.45, dur));
+  vib.connect(depth); vib.start(t); vib.stop(end);
+  for(const cents of [-4, 4]){
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq; o.detune.value = cents;
+    depth.connect(o.frequency); o.connect(low); o.start(t); o.stop(end);
+  }
+  low.connect(body).connect(air).connect(out).connect(master);
+}
+/* tạm dừng nhạc nền để tiếng đàn được nghe rõ */
+let held = false;
+function holdMusic(on){
+  held = on;
+  if(on){ clearInterval(timer); bgm.pause(); }
+  else if(playing){ if(useFile) bgm.play().catch(() => {}); else startSynth(); }
+}
+function startSynth(){
+  ensureAudio();
   ac.resume(); nextTime = ac.currentTime+.1;
   clearInterval(timer);
   timer = setInterval(() => {
@@ -463,7 +497,8 @@ function setMusic(on){
   $('music').textContent = on ? '♪ On' : '♪ Off';
   $('music').classList.toggle('on', on);
   if(on){
-    if(useFile) bgm.play().catch(() => setMusic(false));
+    if(held){ ac && ac.resume(); }
+    else if(useFile) bgm.play().catch(() => setMusic(false));
     else startSynth();
   } else { bgm.pause(); clearInterval(timer); ac && ac.suspend(); }
 }
